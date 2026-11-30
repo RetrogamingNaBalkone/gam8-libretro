@@ -1,0 +1,6 @@
+/project/*.lock
+/project/*.lock~
+/project/*.gpr.lock
+/project/*.gpr.lock~
+/project/*.rep/user/
+/project/*.rep/**/~index.bak

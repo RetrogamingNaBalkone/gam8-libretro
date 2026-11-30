@@ -1,0 +1,1728 @@
+f000 4c01f3    JMP 0xf301
+f003 4ce0f2    JMP 0xf2e0
+f006 4cebf2    JMP 0xf2eb
+f009 4cf6f2    JMP 0xf2f6
+f00c 4c90f5    JMP 0xf590
+f00f 4c67fb    JMP 0xfb67
+f012 4c1df3    JMP 0xf31d
+f015 4cc7f5    JMP 0xf5c7
+f018 4caef3    JMP 0xf3ae
+f01b 4cf7f4    JMP 0xf4f7
+f01e 4c7bf4    JMP 0xf47b
+f021 4c4af5    JMP 0xf54a
+f024 4c1af6    JMP 0xf61a
+f027 4c2ff6    JMP 0xf62f
+f02a 4c18ff    JMP 0xff18
+f02d 4c21ff    JMP 0xff21
+f030 4c79fb    JMP 0xfb79
+f033 4c5aff    JMP 0xff5a
+f036 4ca9fb    JMP 0xfba9
+f039 a900      LDA #0x0
+f03b 8516      STA 0x0016
+f03d 8517      STA 0x0017
+f03f 8515      STA 0x0015
+f041 a516      LDA 0x0016
+f043 8d0250    STA 0x5002
+f046 a517      LDA 0x0017
+f048 8d0350    STA 0x5003
+f04b 2090f5    JSR 0xf590
+f04e a9b8      LDA #0xb8
+f050 8500      STA 0x0000
+f052 8502      STA 0x0002
+f054 a9f1      LDA #0xf1
+f056 8501      STA 0x0001
+f058 8503      STA 0x0003
+f05a a958      LDA #0x58
+f05c 851c      STA 0x001c
+f05e a910      LDA #0x10
+f060 851d      STA 0x001d
+f062 a220      LDX #0x20
+f064 a090      LDY #0x90
+f066 20c7f5    JSR 0xf5c7
+f069 a000      LDY #0x0
+f06b 20ebf2    JSR 0xf2eb
+f06e 8c0350    STY 0x5003
+f071 c8        INY
+f072 c060      CPY #0x60
+f074 90f5      BCC 0xf06b
+f076 20f6f2    JSR 0xf2f6
+f079 a906      LDA #0x6
+f07b 8521      STA 0x0021
+f07d a910      LDA #0x10
+f07f 8500      STA 0x0000
+f081 8502      STA 0x0002
+f083 a9f1      LDA #0xf1
+f085 8501      STA 0x0001
+f087 8503      STA 0x0003
+f089 a938      LDA #0x38
+f08b 851c      STA 0x001c
+f08d a918      LDA #0x18
+f08f 851d      STA 0x001d
+f091 a230      LDX #0x30
+f093 a0a4      LDY #0xa4
+f095 20c7f5    JSR 0xf5c7
+f098 a968      LDA #0x68
+f09a 8500      STA 0x0000
+f09c 8502      STA 0x0002
+f09e a9f2      LDA #0xf2
+f0a0 8501      STA 0x0001
+f0a2 8503      STA 0x0003
+f0a4 a908      LDA #0x8
+f0a6 851c      STA 0x001c
+f0a8 a908      LDA #0x8
+f0aa 851d      STA 0x001d
+f0ac a268      LDX #0x68
+f0ae a0b4      LDY #0xb4
+f0b0 20c7f5    JSR 0xf5c7
+f0b3 a970      LDA #0x70
+f0b5 8500      STA 0x0000
+f0b7 8502      STA 0x0002
+f0b9 a9f2      LDA #0xf2
+f0bb 8501      STA 0x0001
+f0bd 8503      STA 0x0003
+f0bf a950      LDA #0x50
+f0c1 851c      STA 0x001c
+f0c3 a908      LDA #0x8
+f0c5 851d      STA 0x001d
+f0c7 a228      LDX #0x28
+f0c9 a0be      LDY #0xbe
+f0cb 20c7f5    JSR 0xf5c7
+f0ce c621      DEC 0x0021
+f0d0 f02b      BEQ 0xf0fd
+f0d2 20f6f2    JSR 0xf2f6
+f0d5 a958      LDA #0x58
+f0d7 851c      STA 0x001c
+f0d9 a928      LDA #0x28
+f0db 851d      STA 0x001d
+f0dd a220      LDX #0x20
+f0df a0a4      LDY #0xa4
+f0e1 a900      LDA #0x0
+f0e3 2018ff    JSR 0xff18
+f0e6 a958      LDA #0x58
+f0e8 851c      STA 0x001c
+f0ea a928      LDA #0x28
+f0ec 851d      STA 0x001d
+f0ee a220      LDX #0x20
+f0f0 a0a4      LDY #0xa4
+f0f2 a900      LDA #0x0
+f0f4 2021ff    JSR 0xff21
+f0f7 20f6f2    JSR 0xf2f6
+f0fa 4c7df0    JMP 0xf07d
+f0fd a006      LDY #0x6
+f0ff 20f6f2    JSR 0xf2f6
+f102 88        DEY
+f103 10fa      BPL 0xf0ff
+f105 a901      LDA #0x1
+f107 850c      STA 0x000c
+f109 a9ff      LDA #0xff
+f10b 850a      STA 0x000a
+f10d 4c2060    JMP 0x6020
+f2e0 a50b      LDA 0x000b
+f2e2 c908      CMP #0x8
+f2e4 90fa      BCC 0xf2e0
+f2e6 a900      LDA #0x0
+f2e8 850b      STA 0x000b
+f2ea 60        RTS
+f2eb a50b      LDA 0x000b
+f2ed c905      CMP #0x5
+f2ef 90fa      BCC 0xf2eb
+f2f1 a900      LDA #0x0
+f2f3 850b      STA 0x000b
+f2f5 60        RTS
+f2f6 a50b      LDA 0x000b
+f2f8 c918      CMP #0x18
+f2fa 90fa      BCC 0xf2f6
+f2fc a900      LDA #0x0
+f2fe 850b      STA 0x000b
+f300 60        RTS
+f301 a9c0      LDA #0xc0
+f303 8500      STA 0x0000
+f305 8502      STA 0x0002
+f307 a9f2      LDA #0xf2
+f309 8501      STA 0x0001
+f30b 8503      STA 0x0003
+f30d a920      LDA #0x20
+f30f 851c      STA 0x001c
+f311 a908      LDA #0x8
+f313 851d      STA 0x001d
+f315 a240      LDX #0x40
+f317 a08c      LDY #0x8c
+f319 20c7f5    JSR 0xf5c7
+f31c 60        RTS
+f31d 8a        TXA
+f31e 4a        LSR A
+f31f 4a        LSR A
+f320 4a        LSR A
+f321 0980      ORA #0x80
+f323 8518      STA 0x0018
+f325 8419      STY 0x0019
+f327 a000      LDY #0x0
+f329 b100      LDA (0x0),Y
+f32b 851b      STA 0x001b
+f32d c8        INY
+f32e b100      LDA (0x0),Y
+f330 203af3    JSR 0xf33a
+f333 e618      INC 0x0018
+f335 c61b      DEC 0x001b
+f337 d0f4      BNE 0xf32d
+f339 60        RTS
+f33a 851a      STA 0x001a
+f33c 98        TYA
+f33d 48        PHA
+f33e a940      LDA #0x40
+f340 0515      ORA 0x0015
+f342 8d0150    STA 0x5001
+f345 a518      LDA 0x0018
+f347 8d0450    STA 0x5004
+f34a a519      LDA 0x0019
+f34c 8d0550    STA 0x5005
+f34f a51a      LDA 0x001a
+f351 c961      CMP #0x61
+f353 b041      BCS 0xf396
+f355 c941      CMP #0x41
+f357 b025      BCS 0xf37e
+f359 a200      LDX #0x0
+f35b c920      CMP #0x20
+f35d f00e      BEQ 0xf36d
+f35f b005      BCS 0xf366
+f361 a200      LDX #0x0
+f363 4c6df3    JMP 0xf36d
+f366 38        SEC
+f367 e92f      SBC #0x2f
+f369 0a        ASL A
+f36a 0a        ASL A
+f36b 0a        ASL A
+f36c aa        TAX
+f36d 861a      STX 0x001a
+f36f a007      LDY #0x7
+f371 bd2960    LDA 0x6029,X
+f374 8d0750    STA 0x5007
+f377 e8        INX
+f378 88        DEY
+f379 10f6      BPL 0xf371
+f37b 4cabf3    JMP 0xf3ab
+f37e 38        SEC
+f37f e941      SBC #0x41
+f381 0a        ASL A
+f382 0a        ASL A
+f383 0a        ASL A
+f384 aa        TAX
+f385 861a      STX 0x001a
+f387 a007      LDY #0x7
+f389 bd8160    LDA 0x6081,X
+f38c 8d0750    STA 0x5007
+f38f e8        INX
+f390 88        DEY
+f391 10f6      BPL 0xf389
+f393 4cabf3    JMP 0xf3ab
+f396 38        SEC
+f397 e961      SBC #0x61
+f399 0a        ASL A
+f39a 0a        ASL A
+f39b 0a        ASL A
+f39c aa        TAX
+f39d 861a      STX 0x001a
+f39f a007      LDY #0x7
+f3a1 bd5161    LDA 0x6151,X
+f3a4 8d0750    STA 0x5007
+f3a7 e8        INX
+f3a8 88        DEY
+f3a9 10f6      BPL 0xf3a1
+f3ab 68        PLA
+f3ac a8        TAY
+f3ad 60        RTS
+f3ae a500      LDA 0x0000
+f3b0 48        PHA
+f3b1 a501      LDA 0x0001
+f3b3 48        PHA
+f3b4 a940      LDA #0x40
+f3b6 0515      ORA 0x0015
+f3b8 8d0150    STA 0x5001
+f3bb a000      LDY #0x0
+f3bd b100      LDA (0x0),Y
+f3bf c9fe      CMP #0xfe
+f3c1 d003      BNE 0xf3c6
+f3c3 4cf2f3    JMP 0xf3f2
+f3c6 8519      STA 0x0019
+f3c8 a900      LDA #0x0
+f3ca 8518      STA 0x0018
+f3cc 2075f4    JSR 0xf475
+f3cf b100      LDA (0x0),Y
+f3d1 c9ff      CMP #0xff
+f3d3 f017      BEQ 0xf3ec
+f3d5 851a      STA 0x001a
+f3d7 2075f4    JSR 0xf475
+f3da b100      LDA (0x0),Y
+f3dc 851b      STA 0x001b
+f3de a506      LDA 0x0006
+f3e0 8502      STA 0x0002
+f3e2 a507      LDA 0x0007
+f3e4 8503      STA 0x0003
+f3e6 2030f4    JSR 0xf430
+f3e9 4cccf3    JMP 0xf3cc
+f3ec 2075f4    JSR 0xf475
+f3ef 4cbdf3    JMP 0xf3bd
+f3f2 68        PLA
+f3f3 8501      STA 0x0001
+f3f5 68        PLA
+f3f6 8500      STA 0x0000
+f3f8 a000      LDY #0x0
+f3fa b100      LDA (0x0),Y
+f3fc c9fe      CMP #0xfe
+f3fe d003      BNE 0xf403
+f400 4c2ff4    JMP 0xf42f
+f403 8519      STA 0x0019
+f405 a980      LDA #0x80
+f407 8518      STA 0x0018
+f409 2075f4    JSR 0xf475
+f40c b100      LDA (0x0),Y
+f40e c9ff      CMP #0xff
+f410 f017      BEQ 0xf429
+f412 851a      STA 0x001a
+f414 2075f4    JSR 0xf475
+f417 b100      LDA (0x0),Y
+f419 851b      STA 0x001b
+f41b a508      LDA 0x0008
+f41d 8502      STA 0x0002
+f41f a509      LDA 0x0009
+f421 8503      STA 0x0003
+f423 2030f4    JSR 0xf430
+f426 4c09f4    JMP 0xf409
+f429 2075f4    JSR 0xf475
+f42c 4cfaf3    JMP 0xf3fa
+f42f 60        RTS
+f430 48        PHA
+f431 98        TYA
+f432 48        PHA
+f433 a51a      LDA 0x001a
+f435 d00a      BNE 0xf441
+f437 a518      LDA 0x0018
+f439 18        CLC
+f43a 651b      ADC 0x001b
+f43c 8518      STA 0x0018
+f43e 4c71f4    JMP 0xf471
+f441 c920      CMP #0x20
+f443 9007      BCC 0xf44c
+f445 e603      INC 0x0003
+f447 38        SEC
+f448 e920      SBC #0x20
+f44a b0f5      BCS 0xf441
+f44c 0a        ASL A
+f44d 0a        ASL A
+f44e 0a        ASL A
+f44f 851a      STA 0x001a
+f451 a518      LDA 0x0018
+f453 8d0450    STA 0x5004
+f456 a519      LDA 0x0019
+f458 0a        ASL A
+f459 0a        ASL A
+f45a 0a        ASL A
+f45b 8d0550    STA 0x5005
+f45e a41a      LDY 0x001a
+f460 a207      LDX #0x7
+f462 b102      LDA (0x2),Y
+f464 8d0750    STA 0x5007
+f467 c8        INY
+f468 ca        DEX
+f469 10f7      BPL 0xf462
+f46b e618      INC 0x0018
+f46d c61b      DEC 0x001b
+f46f d0e0      BNE 0xf451
+f471 68        PLA
+f472 a8        TAY
+f473 68        PLA
+f474 60        RTS
+f475 c8        INY
+f476 d002      BNE 0xf47a
+f478 e601      INC 0x0001
+f47a 60        RTS
+f47b a500      LDA 0x0000
+f47d 48        PHA
+f47e a501      LDA 0x0001
+f480 48        PHA
+f481 a940      LDA #0x40
+f483 0515      ORA 0x0015
+f485 8d0150    STA 0x5001
+f488 a000      LDY #0x0
+f48a b100      LDA (0x0),Y
+f48c c9fe      CMP #0xfe
+f48e d003      BNE 0xf493
+f490 4cbcf4    JMP 0xf4bc
+f493 8519      STA 0x0019
+f495 a900      LDA #0x0
+f497 8518      STA 0x0018
+f499 2075f4    JSR 0xf475
+f49c b100      LDA (0x0),Y
+f49e c9ff      CMP #0xff
+f4a0 f014      BEQ 0xf4b6
+f4a2 851a      STA 0x001a
+f4a4 a901      LDA #0x1
+f4a6 851b      STA 0x001b
+f4a8 a506      LDA 0x0006
+f4aa 8502      STA 0x0002
+f4ac a507      LDA 0x0007
+f4ae 8503      STA 0x0003
+f4b0 2030f4    JSR 0xf430
+f4b3 4c99f4    JMP 0xf499
+f4b6 2075f4    JSR 0xf475
+f4b9 4c8af4    JMP 0xf48a
+f4bc 68        PLA
+f4bd 8501      STA 0x0001
+f4bf 68        PLA
+f4c0 8500      STA 0x0000
+f4c2 a000      LDY #0x0
+f4c4 b100      LDA (0x0),Y
+f4c6 c9fe      CMP #0xfe
+f4c8 d003      BNE 0xf4cd
+f4ca 4cf6f4    JMP 0xf4f6
+f4cd 8519      STA 0x0019
+f4cf a980      LDA #0x80
+f4d1 8518      STA 0x0018
+f4d3 2075f4    JSR 0xf475
+f4d6 b100      LDA (0x0),Y
+f4d8 c9ff      CMP #0xff
+f4da f014      BEQ 0xf4f0
+f4dc 851a      STA 0x001a
+f4de a901      LDA #0x1
+f4e0 851b      STA 0x001b
+f4e2 a508      LDA 0x0008
+f4e4 8502      STA 0x0002
+f4e6 a509      LDA 0x0009
+f4e8 8503      STA 0x0003
+f4ea 2030f4    JSR 0xf430
+f4ed 4cd3f4    JMP 0xf4d3
+f4f0 2075f4    JSR 0xf475
+f4f3 4cc4f4    JMP 0xf4c4
+f4f6 60        RTS
+f4f7 a900      LDA #0x0
+f4f9 0515      ORA 0x0015
+f4fb 8d0150    STA 0x5001
+f4fe a0e6      LDY #0xe6
+f500 8c0550    STY 0x5005
+f503 a900      LDA #0x0
+f505 a220      LDX #0x20
+f507 8d0450    STA 0x5004
+f50a 8d0750    STA 0x5007
+f50d ca        DEX
+f50e d0fa      BNE 0xf50a
+f510 c8        INY
+f511 c0ff      CPY #0xff
+f513 d0eb      BNE 0xf500
+f515 a000      LDY #0x0
+f517 b100      LDA (0x0),Y
+f519 c9fe      CMP #0xfe
+f51b f02c      BEQ 0xf549
+f51d 18        CLC
+f51e 69e6      ADC #0xe6
+f520 8d0550    STA 0x5005
+f523 a900      LDA #0x0
+f525 8d0450    STA 0x5004
+f528 2075f4    JSR 0xf475
+f52b b100      LDA (0x0),Y
+f52d c9ff      CMP #0xff
+f52f f013      BEQ 0xf544
+f531 851a      STA 0x001a
+f533 2075f4    JSR 0xf475
+f536 b100      LDA (0x0),Y
+f538 aa        TAX
+f539 a51a      LDA 0x001a
+f53b 8d0750    STA 0x5007
+f53e ca        DEX
+f53f d0fa      BNE 0xf53b
+f541 4c28f5    JMP 0xf528
+f544 2075f4    JSR 0xf475
+f547 d0ce      BNE 0xf517
+f549 60        RTS
+f54a a900      LDA #0x0
+f54c 0515      ORA 0x0015
+f54e 8d0150    STA 0x5001
+f551 a0e6      LDY #0xe6
+f553 8c0550    STY 0x5005
+f556 a900      LDA #0x0
+f558 a220      LDX #0x20
+f55a 8d0450    STA 0x5004
+f55d 8d0750    STA 0x5007
+f560 ca        DEX
+f561 d0fa      BNE 0xf55d
+f563 c8        INY
+f564 c0ff      CPY #0xff
+f566 d0eb      BNE 0xf553
+f568 a000      LDY #0x0
+f56a b100      LDA (0x0),Y
+f56c c9fe      CMP #0xfe
+f56e f01f      BEQ 0xf58f
+f570 18        CLC
+f571 69e6      ADC #0xe6
+f573 8d0550    STA 0x5005
+f576 a900      LDA #0x0
+f578 8d0450    STA 0x5004
+f57b 2075f4    JSR 0xf475
+f57e b100      LDA (0x0),Y
+f580 c9ff      CMP #0xff
+f582 f006      BEQ 0xf58a
+f584 8d0750    STA 0x5007
+f587 4c7bf5    JMP 0xf57b
+f58a 2075f4    JSR 0xf475
+f58d d0db      BNE 0xf56a
+f58f 60        RTS
+f590 a980      LDA #0x80
+f592 0515      ORA 0x0015
+f594 8d0150    STA 0x5001
+f597 a900      LDA #0x0
+f599 851e      STA 0x001e
+f59b 20adf5    JSR 0xf5ad
+f59e a980      LDA #0x80
+f5a0 851e      STA 0x001e
+f5a2 20adf5    JSR 0xf5ad
+f5a5 a940      LDA #0x40
+f5a7 0515      ORA 0x0015
+f5a9 8d0150    STA 0x5001
+f5ac 60        RTS
+f5ad a000      LDY #0x0
+f5af a51e      LDA 0x001e
+f5b1 8d0450    STA 0x5004
+f5b4 8c0550    STY 0x5005
+f5b7 a220      LDX #0x20
+f5b9 a900      LDA #0x0
+f5bb 8d0750    STA 0x5007
+f5be ca        DEX
+f5bf d0fa      BNE 0xf5bb
+f5c1 c8        INY
+f5c2 c0c8      CPY #0xc8
+f5c4 d0e9      BNE 0xf5af
+f5c6 60        RTS
+f5c7 8618      STX 0x0018
+f5c9 8419      STY 0x0019
+f5cb 4618      LSR 0x0018
+f5cd 4618      LSR 0x0018
+f5cf 4618      LSR 0x0018
+f5d1 a518      LDA 0x0018
+f5d3 48        PHA
+f5d4 a940      LDA #0x40
+f5d6 0515      ORA 0x0015
+f5d8 8d0150    STA 0x5001
+f5db 461c      LSR 0x001c
+f5dd 461c      LSR 0x001c
+f5df 461c      LSR 0x001c
+f5e1 20f5f5    JSR 0xf5f5
+f5e4 a502      LDA 0x0002
+f5e6 8500      STA 0x0000
+f5e8 a503      LDA 0x0003
+f5ea 8501      STA 0x0001
+f5ec 68        PLA
+f5ed 0980      ORA #0x80
+f5ef 8518      STA 0x0018
+f5f1 20f5f5    JSR 0xf5f5
+f5f4 60        RTS
+f5f5 a51c      LDA 0x001c
+f5f7 851e      STA 0x001e
+f5f9 a000      LDY #0x0
+f5fb a518      LDA 0x0018
+f5fd 8d0450    STA 0x5004
+f600 a519      LDA 0x0019
+f602 8d0550    STA 0x5005
+f605 a51d      LDA 0x001d
+f607 851f      STA 0x001f
+f609 b100      LDA (0x0),Y
+f60b 8d0750    STA 0x5007
+f60e c8        INY
+f60f c61f      DEC 0x001f
+f611 d0f6      BNE 0xf609
+f613 e618      INC 0x0018
+f615 c61e      DEC 0x001e
+f617 d0e2      BNE 0xf5fb
+f619 60        RTS
+f61a a210      LDX #0x10
+f61c a000      LDY #0x0
+f61e a9ff      LDA #0xff
+f620 992300    STA 0x23,Y
+f623 992800    STA 0x28,Y
+f626 98        TYA
+f627 18        CLC
+f628 6908      ADC #0x8
+f62a a8        TAY
+f62b ca        DEX
+f62c d0f0      BNE 0xf61e
+f62e 60        RTS
+f62f 48        PHA
+f630 98        TYA
+f631 48        PHA
+f632 8a        TXA
+f633 48        PHA
+f634 a208      LDX #0x8
+f636 a000      LDY #0x0
+f638 b92800    LDA 0x28,Y
+f63b c9ff      CMP #0xff
+f63d f019      BEQ 0xf658
+f63f b92600    LDA 0x26,Y
+f642 4a        LSR A
+f643 4a        LSR A
+f644 4a        LSR A
+f645 8518      STA 0x0018
+f647 851e      STA 0x001e
+f649 b92700    LDA 0x27,Y
+f64c 29f8      AND #0xf8
+f64e 8519      STA 0x0019
+f650 4a        LSR A
+f651 4a        LSR A
+f652 4a        LSR A
+f653 851f      STA 0x001f
+f655 20c4f6    JSR 0xf6c4
+f658 98        TYA
+f659 18        CLC
+f65a 6908      ADC #0x8
+f65c a8        TAY
+f65d ca        DEX
+f65e d0d8      BNE 0xf638
+f660 a208      LDX #0x8
+f662 a000      LDY #0x0
+f664 b96800    LDA 0x68,Y
+f667 c9ff      CMP #0xff
+f669 f019      BEQ 0xf684
+f66b b96600    LDA 0x66,Y
+f66e 4a        LSR A
+f66f 4a        LSR A
+f670 4a        LSR A
+f671 8518      STA 0x0018
+f673 851e      STA 0x001e
+f675 b96700    LDA 0x67,Y
+f678 29f8      AND #0xf8
+f67a 8519      STA 0x0019
+f67c 4a        LSR A
+f67d 4a        LSR A
+f67e 4a        LSR A
+f67f 851f      STA 0x001f
+f681 209df9    JSR 0xf99d
+f684 98        TYA
+f685 18        CLC
+f686 6908      ADC #0x8
+f688 a8        TAY
+f689 ca        DEX
+f68a d0d8      BNE 0xf664
+f68c a208      LDX #0x8
+f68e a000      LDY #0x0
+f690 8a        TXA
+f691 48        PHA
+f692 a200      LDX #0x0
+f694 b92100    LDA 0x21,Y
+f697 9d0003    STA 0x300,X
+f69a c8        INY
+f69b e8        INX
+f69c e008      CPX #0x8
+f69e d0f4      BNE 0xf694
+f6a0 68        PLA
+f6a1 aa        TAX
+f6a2 ad0203    LDA 0x0302
+f6a5 c9ff      CMP #0xff
+f6a7 f00f      BEQ 0xf6b8
+f6a9 2088f7    JSR 0xf788
+f6ac 20edf7    JSR 0xf7ed
+f6af 20a1f8    JSR 0xf8a1
+f6b2 20cef8    JSR 0xf8ce
+f6b5 20faf8    JSR 0xf8fa
+f6b8 ca        DEX
+f6b9 d0d5      BNE 0xf690
+f6bb 2063f9    JSR 0xf963
+f6be 68        PLA
+f6bf aa        TAX
+f6c0 68        PLA
+f6c1 a8        TAY
+f6c2 68        PLA
+f6c3 60        RTS
+f6c4 98        TYA
+f6c5 48        PHA
+f6c6 8a        TXA
+f6c7 48        PHA
+f6c8 a940      LDA #0x40
+f6ca 0515      ORA 0x0015
+f6cc 8d0150    STA 0x5001
+f6cf a51f      LDA 0x001f
+f6d1 18        CLC
+f6d2 69e6      ADC #0xe6
+f6d4 851f      STA 0x001f
+f6d6 a000      LDY #0x0
+f6d8 a903      LDA #0x3
+f6da 851b      STA 0x001b
+f6dc a61e      LDX 0x001e
+f6de a51f      LDA 0x001f
+f6e0 851d      STA 0x001d
+f6e2 8d0550    STA 0x5005
+f6e5 8e0450    STX 0x5004
+f6e8 ad0650    LDA 0x5006
+f6eb 990803    STA 0x308,Y
+f6ee e61d      INC 0x001d
+f6f0 a51d      LDA 0x001d
+f6f2 8d0550    STA 0x5005
+f6f5 8e0450    STX 0x5004
+f6f8 ad0650    LDA 0x5006
+f6fb 990903    STA 0x309,Y
+f6fe e61d      INC 0x001d
+f700 a51d      LDA 0x001d
+f702 8d0550    STA 0x5005
+f705 8e0450    STX 0x5004
+f708 ad0650    LDA 0x5006
+f70b 990a03    STA 0x30a,Y
+f70e c8        INY
+f70f c8        INY
+f710 c8        INY
+f711 e8        INX
+f712 c61b      DEC 0x001b
+f714 d0c8      BNE 0xf6de
+f716 a000      LDY #0x0
+f718 a903      LDA #0x3
+f71a 851c      STA 0x001c
+f71c a618      LDX 0x0018
+f71e a903      LDA #0x3
+f720 851d      STA 0x001d
+f722 8e0450    STX 0x5004
+f725 a519      LDA 0x0019
+f727 8d0550    STA 0x5005
+f72a b90803    LDA 0x308,Y
+f72d 204bf7    JSR 0xf74b
+f730 c8        INY
+f731 c61d      DEC 0x001d
+f733 d0f5      BNE 0xf72a
+f735 e8        INX
+f736 c61c      DEC 0x001c
+f738 d0e4      BNE 0xf71e
+f73a a518      LDA 0x0018
+f73c c980      CMP #0x80
+f73e b006      BCS 0xf746
+f740 0980      ORA #0x80
+f742 8518      STA 0x0018
+f744 d0d0      BNE 0xf716
+f746 68        PLA
+f747 aa        TAX
+f748 68        PLA
+f749 a8        TAY
+f74a 60        RTS
+f74b 851a      STA 0x001a
+f74d 8a        TXA
+f74e 48        PHA
+f74f 98        TYA
+f750 48        PHA
+f751 a506      LDA 0x0006
+f753 8502      STA 0x0002
+f755 a507      LDA 0x0007
+f757 8503      STA 0x0003
+f759 a618      LDX 0x0018
+f75b e080      CPX #0x80
+f75d 9008      BCC 0xf767
+f75f a508      LDA 0x0008
+f761 8502      STA 0x0002
+f763 a509      LDA 0x0009
+f765 8503      STA 0x0003
+f767 a51a      LDA 0x001a
+f769 c920      CMP #0x20
+f76b 9007      BCC 0xf774
+f76d e603      INC 0x0003
+f76f 38        SEC
+f770 e920      SBC #0x20
+f772 b0f5      BCS 0xf769
+f774 0a        ASL A
+f775 0a        ASL A
+f776 0a        ASL A
+f777 a8        TAY
+f778 a208      LDX #0x8
+f77a b102      LDA (0x2),Y
+f77c 8d0750    STA 0x5007
+f77f c8        INY
+f780 ca        DEX
+f781 d0f7      BNE 0xf77a
+f783 68        PLA
+f784 a8        TAY
+f785 68        PLA
+f786 aa        TAX
+f787 60        RTS
+f788 48        PHA
+f789 8a        TXA
+f78a 48        PHA
+f78b 98        TYA
+f78c 48        PHA
+f78d a940      LDA #0x40
+f78f 0515      ORA 0x0015
+f791 8d0150    STA 0x5001
+f794 ad0003    LDA 0x0300
+f797 4a        LSR A
+f798 4a        LSR A
+f799 4a        LSR A
+f79a 8518      STA 0x0018
+f79c ad0103    LDA 0x0301
+f79f 8519      STA 0x0019
+f7a1 a908      LDA #0x8
+f7a3 8500      STA 0x0000
+f7a5 a903      LDA #0x3
+f7a7 8501      STA 0x0001
+f7a9 a618      LDX 0x0018
+f7ab a000      LDY #0x0
+f7ad a519      LDA 0x0019
+f7af 851b      STA 0x001b
+f7b1 a51b      LDA 0x001b
+f7b3 8d0550    STA 0x5005
+f7b6 8e0450    STX 0x5004
+f7b9 ad0650    LDA 0x5006
+f7bc 9100      STA (0x0),Y
+f7be e61b      INC 0x001b
+f7c0 c8        INY
+f7c1 c030      CPY #0x30
+f7c3 f00c      BEQ 0xf7d1
+f7c5 c020      CPY #0x20
+f7c7 f004      BEQ 0xf7cd
+f7c9 c010      CPY #0x10
+f7cb d0e4      BNE 0xf7b1
+f7cd e8        INX
+f7ce 4cadf7    JMP 0xf7ad
+f7d1 a518      LDA 0x0018
+f7d3 aa        TAX
+f7d4 c980      CMP #0x80
+f7d6 b00f      BCS 0xf7e7
+f7d8 a938      LDA #0x38
+f7da 8500      STA 0x0000
+f7dc a903      LDA #0x3
+f7de 8501      STA 0x0001
+f7e0 8a        TXA
+f7e1 0980      ORA #0x80
+f7e3 8518      STA 0x0018
+f7e5 d0c2      BNE 0xf7a9
+f7e7 68        PLA
+f7e8 a8        TAY
+f7e9 68        PLA
+f7ea aa        TAX
+f7eb 68        PLA
+f7ec 60        RTS
+f7ed 48        PHA
+f7ee 8a        TXA
+f7ef 48        PHA
+f7f0 98        TYA
+f7f1 48        PHA
+f7f2 a940      LDA #0x40
+f7f4 0515      ORA 0x0015
+f7f6 8d0150    STA 0x5001
+f7f9 a968      LDA #0x68
+f7fb 8500      STA 0x0000
+f7fd a903      LDA #0x3
+f7ff 8501      STA 0x0001
+f801 a900      LDA #0x0
+f803 851b      STA 0x001b
+f805 ad0203    LDA 0x0302
+f808 a8        TAY
+f809 204ef8    JSR 0xf84e
+f80c 2095f8    JSR 0xf895
+f80f 98        TYA
+f810 18        CLC
+f811 6902      ADC #0x2
+f813 204ef8    JSR 0xf84e
+f816 2095f8    JSR 0xf895
+f819 98        TYA
+f81a 18        CLC
+f81b 6901      ADC #0x1
+f81d 204ef8    JSR 0xf84e
+f820 2095f8    JSR 0xf895
+f823 98        TYA
+f824 18        CLC
+f825 6903      ADC #0x3
+f827 204ef8    JSR 0xf84e
+f82a a51b      LDA 0x001b
+f82c d00d      BNE 0xf83b
+f82e e61b      INC 0x001b
+f830 a998      LDA #0x98
+f832 8500      STA 0x0000
+f834 a903      LDA #0x3
+f836 8501      STA 0x0001
+f838 4c05f8    JMP 0xf805
+f83b a00f      LDY #0xf
+f83d a900      LDA #0x0
+f83f 998803    STA 0x388,Y
+f842 99b803    STA 0x3b8,Y
+f845 88        DEY
+f846 10f7      BPL 0xf83f
+f848 68        PLA
+f849 a8        TAY
+f84a 68        PLA
+f84b aa        TAX
+f84c 68        PLA
+f84d 60        RTS
+f84e 851a      STA 0x001a
+f850 8a        TXA
+f851 48        PHA
+f852 98        TYA
+f853 48        PHA
+f854 a506      LDA 0x0006
+f856 8502      STA 0x0002
+f858 a507      LDA 0x0007
+f85a 8503      STA 0x0003
+f85c a51b      LDA 0x001b
+f85e f008      BEQ 0xf868
+f860 a508      LDA 0x0008
+f862 8502      STA 0x0002
+f864 a509      LDA 0x0009
+f866 8503      STA 0x0003
+f868 a51a      LDA 0x001a
+f86a c920      CMP #0x20
+f86c 9007      BCC 0xf875
+f86e e603      INC 0x0003
+f870 38        SEC
+f871 e920      SBC #0x20
+f873 b0f5      BCS 0xf86a
+f875 0a        ASL A
+f876 0a        ASL A
+f877 0a        ASL A
+f878 a8        TAY
+f879 a500      LDA 0x0000
+f87b 48        PHA
+f87c a208      LDX #0x8
+f87e 861c      STX 0x001c
+f880 a200      LDX #0x0
+f882 b102      LDA (0x2),Y
+f884 8100      STA (0x0,X)
+f886 c8        INY
+f887 e600      INC 0x0000
+f889 c61c      DEC 0x001c
+f88b d0f5      BNE 0xf882
+f88d 68        PLA
+f88e 8500      STA 0x0000
+f890 68        PLA
+f891 a8        TAY
+f892 68        PLA
+f893 aa        TAX
+f894 60        RTS
+f895 a500      LDA 0x0000
+f897 18        CLC
+f898 6908      ADC #0x8
+f89a 8500      STA 0x0000
+f89c 9002      BCC 0xf8a0
+f89e e601      INC 0x0001
+f8a0 60        RTS
+f8a1 48        PHA
+f8a2 8a        TXA
+f8a3 48        PHA
+f8a4 98        TYA
+f8a5 48        PHA
+f8a6 ad0003    LDA 0x0300
+f8a9 2907      AND #0x7
+f8ab f01b      BEQ 0xf8c8
+f8ad a8        TAY
+f8ae a20f      LDX #0xf
+f8b0 5e6803    LSR 0x368,X
+f8b3 7e7803    ROR 0x378,X
+f8b6 7e8803    ROR 0x388,X
+f8b9 5e9803    LSR 0x398,X
+f8bc 7ea803    ROR 0x3a8,X
+f8bf 7eb803    ROR 0x3b8,X
+f8c2 ca        DEX
+f8c3 10eb      BPL 0xf8b0
+f8c5 88        DEY
+f8c6 d0e6      BNE 0xf8ae
+f8c8 68        PLA
+f8c9 a8        TAY
+f8ca 68        PLA
+f8cb aa        TAX
+f8cc 68        PLA
+f8cd 60        RTS
+f8ce 48        PHA
+f8cf 8a        TXA
+f8d0 48        PHA
+f8d1 98        TYA
+f8d2 48        PHA
+f8d3 a22f      LDX #0x2f
+f8d5 bd6803    LDA 0x368,X
+f8d8 1d9803    ORA 0x398,X
+f8db 49ff      EOR #0xff
+f8dd a8        TAY
+f8de 3d0803    AND 0x308,X
+f8e1 1d6803    ORA 0x368,X
+f8e4 9d6803    STA 0x368,X
+f8e7 98        TYA
+f8e8 3d3803    AND 0x338,X
+f8eb 1d9803    ORA 0x398,X
+f8ee 9d9803    STA 0x398,X
+f8f1 ca        DEX
+f8f2 10e1      BPL 0xf8d5
+f8f4 68        PLA
+f8f5 a8        TAY
+f8f6 68        PLA
+f8f7 aa        TAX
+f8f8 68        PLA
+f8f9 60        RTS
+f8fa 48        PHA
+f8fb 8a        TXA
+f8fc 48        PHA
+f8fd 98        TYA
+f8fe 48        PHA
+f8ff a940      LDA #0x40
+f901 0515      ORA 0x0015
+f903 8d0150    STA 0x5001
+f906 ad0003    LDA 0x0300
+f909 4a        LSR A
+f90a 4a        LSR A
+f90b 4a        LSR A
+f90c 8518      STA 0x0018
+f90e aa        TAX
+f90f ad0103    LDA 0x0301
+f912 8519      STA 0x0019
+f914 a000      LDY #0x0
+f916 a519      LDA 0x0019
+f918 8d0550    STA 0x5005
+f91b 8e0450    STX 0x5004
+f91e b96803    LDA 0x368,Y
+f921 8d0750    STA 0x5007
+f924 c8        INY
+f925 c030      CPY #0x30
+f927 f00c      BEQ 0xf935
+f929 c020      CPY #0x20
+f92b f004      BEQ 0xf931
+f92d c010      CPY #0x10
+f92f d0ed      BNE 0xf91e
+f931 e8        INX
+f932 4c16f9    JMP 0xf916
+f935 a518      LDA 0x0018
+f937 0980      ORA #0x80
+f939 8518      STA 0x0018
+f93b aa        TAX
+f93c a000      LDY #0x0
+f93e a519      LDA 0x0019
+f940 8d0550    STA 0x5005
+f943 8e0450    STX 0x5004
+f946 b99803    LDA 0x398,Y
+f949 8d0750    STA 0x5007
+f94c c8        INY
+f94d c030      CPY #0x30
+f94f f00c      BEQ 0xf95d
+f951 c020      CPY #0x20
+f953 f004      BEQ 0xf959
+f955 c010      CPY #0x10
+f957 d0ed      BNE 0xf946
+f959 e8        INX
+f95a 4c3ef9    JMP 0xf93e
+f95d 68        PLA
+f95e a8        TAY
+f95f 68        PLA
+f960 aa        TAX
+f961 68        PLA
+f962 60        RTS
+f963 48        PHA
+f964 98        TYA
+f965 48        PHA
+f966 8a        TXA
+f967 48        PHA
+f968 a208      LDX #0x8
+f96a a000      LDY #0x0
+f96c 8a        TXA
+f96d 48        PHA
+f96e a200      LDX #0x0
+f970 b96100    LDA 0x61,Y
+f973 9d0003    STA 0x300,X
+f976 c8        INY
+f977 e8        INX
+f978 e008      CPX #0x8
+f97a d0f4      BNE 0xf970
+f97c 68        PLA
+f97d aa        TAX
+f97e ad0203    LDA 0x0302
+f981 c9ff      CMP #0xff
+f983 f00f      BEQ 0xf994
+f985 2013fa    JSR 0xfa13
+f988 2074fa    JSR 0xfa74
+f98b 20b3fa    JSR 0xfab3
+f98e 20dafa    JSR 0xfada
+f991 2006fb    JSR 0xfb06
+f994 ca        DEX
+f995 d0d5      BNE 0xf96c
+f997 68        PLA
+f998 aa        TAX
+f999 68        PLA
+f99a a8        TAY
+f99b 68        PLA
+f99c 60        RTS
+f99d 98        TYA
+f99e 48        PHA
+f99f 8a        TXA
+f9a0 48        PHA
+f9a1 a940      LDA #0x40
+f9a3 0515      ORA 0x0015
+f9a5 8d0150    STA 0x5001
+f9a8 a51f      LDA 0x001f
+f9aa 18        CLC
+f9ab 69e6      ADC #0xe6
+f9ad 851f      STA 0x001f
+f9af a000      LDY #0x0
+f9b1 a902      LDA #0x2
+f9b3 851b      STA 0x001b
+f9b5 a61e      LDX 0x001e
+f9b7 a51f      LDA 0x001f
+f9b9 851d      STA 0x001d
+f9bb 8d0550    STA 0x5005
+f9be 8e0450    STX 0x5004
+f9c1 ad0650    LDA 0x5006
+f9c4 990803    STA 0x308,Y
+f9c7 e61d      INC 0x001d
+f9c9 a51d      LDA 0x001d
+f9cb 8d0550    STA 0x5005
+f9ce 8e0450    STX 0x5004
+f9d1 ad0650    LDA 0x5006
+f9d4 990903    STA 0x309,Y
+f9d7 c8        INY
+f9d8 c8        INY
+f9d9 e8        INX
+f9da c61b      DEC 0x001b
+f9dc d0d9      BNE 0xf9b7
+f9de a000      LDY #0x0
+f9e0 a902      LDA #0x2
+f9e2 851c      STA 0x001c
+f9e4 a618      LDX 0x0018
+f9e6 a902      LDA #0x2
+f9e8 851d      STA 0x001d
+f9ea 8e0450    STX 0x5004
+f9ed a519      LDA 0x0019
+f9ef 8d0550    STA 0x5005
+f9f2 b90803    LDA 0x308,Y
+f9f5 204bf7    JSR 0xf74b
+f9f8 c8        INY
+f9f9 c61d      DEC 0x001d
+f9fb d0f5      BNE 0xf9f2
+f9fd e8        INX
+f9fe c61c      DEC 0x001c
+fa00 d0e4      BNE 0xf9e6
+fa02 a518      LDA 0x0018
+fa04 c980      CMP #0x80
+fa06 b006      BCS 0xfa0e
+fa08 0980      ORA #0x80
+fa0a 8518      STA 0x0018
+fa0c d0d0      BNE 0xf9de
+fa0e 68        PLA
+fa0f aa        TAX
+fa10 68        PLA
+fa11 a8        TAY
+fa12 60        RTS
+fa13 48        PHA
+fa14 8a        TXA
+fa15 48        PHA
+fa16 98        TYA
+fa17 48        PHA
+fa18 a940      LDA #0x40
+fa1a 0515      ORA 0x0015
+fa1c 8d0150    STA 0x5001
+fa1f ad0003    LDA 0x0300
+fa22 4a        LSR A
+fa23 4a        LSR A
+fa24 4a        LSR A
+fa25 8518      STA 0x0018
+fa27 ad0103    LDA 0x0301
+fa2a 8519      STA 0x0019
+fa2c a908      LDA #0x8
+fa2e 8500      STA 0x0000
+fa30 a903      LDA #0x3
+fa32 8501      STA 0x0001
+fa34 a618      LDX 0x0018
+fa36 a000      LDY #0x0
+fa38 a519      LDA 0x0019
+fa3a 851b      STA 0x001b
+fa3c a51b      LDA 0x001b
+fa3e 8d0550    STA 0x5005
+fa41 8e0450    STX 0x5004
+fa44 ad0650    LDA 0x5006
+fa47 9100      STA (0x0),Y
+fa49 e61b      INC 0x001b
+fa4b c8        INY
+fa4c c010      CPY #0x10
+fa4e f008      BEQ 0xfa58
+fa50 c008      CPY #0x8
+fa52 d0e8      BNE 0xfa3c
+fa54 e8        INX
+fa55 4c38fa    JMP 0xfa38
+fa58 a518      LDA 0x0018
+fa5a aa        TAX
+fa5b c980      CMP #0x80
+fa5d b00f      BCS 0xfa6e
+fa5f a938      LDA #0x38
+fa61 8500      STA 0x0000
+fa63 a903      LDA #0x3
+fa65 8501      STA 0x0001
+fa67 8a        TXA
+fa68 0980      ORA #0x80
+fa6a 8518      STA 0x0018
+fa6c d0c6      BNE 0xfa34
+fa6e 68        PLA
+fa6f a8        TAY
+fa70 68        PLA
+fa71 aa        TAX
+fa72 68        PLA
+fa73 60        RTS
+fa74 48        PHA
+fa75 8a        TXA
+fa76 48        PHA
+fa77 98        TYA
+fa78 48        PHA
+fa79 a968      LDA #0x68
+fa7b 8500      STA 0x0000
+fa7d a903      LDA #0x3
+fa7f 8501      STA 0x0001
+fa81 a900      LDA #0x0
+fa83 851b      STA 0x001b
+fa85 ad0203    LDA 0x0302
+fa88 a8        TAY
+fa89 204ef8    JSR 0xf84e
+fa8c 2095f8    JSR 0xf895
+fa8f a51b      LDA 0x001b
+fa91 d00d      BNE 0xfaa0
+fa93 e61b      INC 0x001b
+fa95 a998      LDA #0x98
+fa97 8500      STA 0x0000
+fa99 a903      LDA #0x3
+fa9b 8501      STA 0x0001
+fa9d 4c85fa    JMP 0xfa85
+faa0 a007      LDY #0x7
+faa2 a900      LDA #0x0
+faa4 997003    STA 0x370,Y
+faa7 99a003    STA 0x3a0,Y
+faaa 88        DEY
+faab 10f7      BPL 0xfaa4
+faad 68        PLA
+faae a8        TAY
+faaf 68        PLA
+fab0 aa        TAX
+fab1 68        PLA
+fab2 60        RTS
+fab3 48        PHA
+fab4 8a        TXA
+fab5 48        PHA
+fab6 98        TYA
+fab7 48        PHA
+fab8 ad0003    LDA 0x0300
+fabb 2907      AND #0x7
+fabd f015      BEQ 0xfad4
+fabf a8        TAY
+fac0 a207      LDX #0x7
+fac2 5e6803    LSR 0x368,X
+fac5 7e7003    ROR 0x370,X
+fac8 5e9803    LSR 0x398,X
+facb 7ea003    ROR 0x3a0,X
+face ca        DEX
+facf 10f1      BPL 0xfac2
+fad1 88        DEY
+fad2 d0ec      BNE 0xfac0
+fad4 68        PLA
+fad5 a8        TAY
+fad6 68        PLA
+fad7 aa        TAX
+fad8 68        PLA
+fad9 60        RTS
+fada 48        PHA
+fadb 8a        TXA
+fadc 48        PHA
+fadd 98        TYA
+fade 48        PHA
+fadf a20f      LDX #0xf
+fae1 bd6803    LDA 0x368,X
+fae4 1d9803    ORA 0x398,X
+fae7 49ff      EOR #0xff
+fae9 a8        TAY
+faea 3d0803    AND 0x308,X
+faed 1d6803    ORA 0x368,X
+faf0 9d6803    STA 0x368,X
+faf3 98        TYA
+faf4 3d3803    AND 0x338,X
+faf7 1d9803    ORA 0x398,X
+fafa 9d9803    STA 0x398,X
+fafd ca        DEX
+fafe 10e1      BPL 0xfae1
+fb00 68        PLA
+fb01 a8        TAY
+fb02 68        PLA
+fb03 aa        TAX
+fb04 68        PLA
+fb05 60        RTS
+fb06 48        PHA
+fb07 8a        TXA
+fb08 48        PHA
+fb09 98        TYA
+fb0a 48        PHA
+fb0b a940      LDA #0x40
+fb0d 0515      ORA 0x0015
+fb0f 8d0150    STA 0x5001
+fb12 ad0003    LDA 0x0300
+fb15 4a        LSR A
+fb16 4a        LSR A
+fb17 4a        LSR A
+fb18 8518      STA 0x0018
+fb1a aa        TAX
+fb1b ad0103    LDA 0x0301
+fb1e 8519      STA 0x0019
+fb20 a000      LDY #0x0
+fb22 a519      LDA 0x0019
+fb24 8d0550    STA 0x5005
+fb27 8e0450    STX 0x5004
+fb2a b96803    LDA 0x368,Y
+fb2d 8d0750    STA 0x5007
+fb30 c8        INY
+fb31 c010      CPY #0x10
+fb33 f008      BEQ 0xfb3d
+fb35 c008      CPY #0x8
+fb37 d0f1      BNE 0xfb2a
+fb39 e8        INX
+fb3a 4c22fb    JMP 0xfb22
+fb3d a518      LDA 0x0018
+fb3f 0980      ORA #0x80
+fb41 8518      STA 0x0018
+fb43 aa        TAX
+fb44 a000      LDY #0x0
+fb46 a519      LDA 0x0019
+fb48 8d0550    STA 0x5005
+fb4b 8e0450    STX 0x5004
+fb4e b99803    LDA 0x398,Y
+fb51 8d0750    STA 0x5007
+fb54 c8        INY
+fb55 c010      CPY #0x10
+fb57 f008      BEQ 0xfb61
+fb59 c008      CPY #0x8
+fb5b d0f1      BNE 0xfb4e
+fb5d e8        INX
+fb5e 4c46fb    JMP 0xfb46
+fb61 68        PLA
+fb62 a8        TAY
+fb63 68        PLA
+fb64 aa        TAX
+fb65 68        PLA
+fb66 60        RTS
+fb67 a919      LDA #0x19
+fb69 851d      STA 0x001d
+fb6b a9ff      LDA #0xff
+fb6d 851c      STA 0x001c
+fb6f a200      LDX #0x0
+fb71 a0e6      LDY #0xe6
+fb73 a900      LDA #0x0
+fb75 2018ff    JSR 0xff18
+fb78 60        RTS
+fb79 98        TYA
+fb7a 48        PHA
+fb7b 8a        TXA
+fb7c 48        PHA
+fb7d a512      LDA 0x0012
+fb7f 0513      ORA 0x0013
+fb81 d006      BNE 0xfb89
+fb83 a9ff      LDA #0xff
+fb85 8512      STA 0x0012
+fb87 8513      STA 0x0013
+fb89 a513      LDA 0x0013
+fb8b 2904      AND #0x4
+fb8d 0a        ASL A
+fb8e 0a        ASL A
+fb8f 0a        ASL A
+fb90 0a        ASL A
+fb91 0a        ASL A
+fb92 8514      STA 0x0014
+fb94 a512      LDA 0x0012
+fb96 2910      AND #0x10
+fb98 0a        ASL A
+fb99 0a        ASL A
+fb9a 0a        ASL A
+fb9b 4514      EOR 0x0014
+fb9d 0a        ASL A
+fb9e 2612      ROL 0x0012
+fba0 2613      ROL 0x0013
+fba2 68        PLA
+fba3 aa        TAX
+fba4 68        PLA
+fba5 a8        TAY
+fba6 a512      LDA 0x0012
+fba8 60        RTS
+fba9 2090f5    JSR 0xf590
+fbac a900      LDA #0x0
+fbae 8d0250    STA 0x5002
+fbb1 8d0350    STA 0x5003
+fbb4 8de000    STA 0x00e0
+fbb7 8de100    STA 0x00e1
+fbba 8de200    STA 0x00e2
+fbbd 8de500    STA 0x00e5
+fbc0 8de600    STA 0x00e6
+fbc3 a970      LDA #0x70
+fbc5 8de300    STA 0x00e3
+fbc8 a980      LDA #0x80
+fbca 8de700    STA 0x00e7
+fbcd 20ebfb    JSR 0xfbeb
+fbd0 ade100    LDA 0x00e1
+fbd3 aee000    LDX 0x00e0
+fbd6 a000      LDY #0x0
+fbd8 205aff    JSR 0xff5a
+fbdb a9a1      LDA #0xa1
+fbdd 8500      STA 0x0000
+fbdf a900      LDA #0x0
+fbe1 8501      STA 0x0001
+fbe3 a210      LDX #0x10
+fbe5 a010      LDY #0x10
+fbe7 201df3    JSR 0xf31d
+fbea 60        RTS
+fbeb a000      LDY #0x0
+fbed b1e2      LDA (0xe2),Y
+fbef 18        CLC
+fbf0 6de000    ADC 0x00e0
+fbf3 8de000    STA 0x00e0
+fbf6 ade100    LDA 0x00e1
+fbf9 6900      ADC #0x0
+fbfb 8de100    STA 0x00e1
+fbfe c8        INY
+fbff d0ec      BNE 0xfbed
+fc01 eee300    INC 0x00e3
+fc04 ade300    LDA 0x00e3
+fc07 cde700    CMP 0x00e7
+fc0a d0e1      BNE 0xfbed
+fc0c 60        RTS
+fc0d 78        SEI
+fc0e a900      LDA #0x0
+fc10 850c      STA 0x000c
+fc12 a2ff      LDX #0xff
+fc14 9a        TXS
+fc15 58        CLI
+fc16 d8        CLD
+fc17 a900      LDA #0x0
+fc19 850b      STA 0x000b
+fc1b a9ff      LDA #0xff
+fc1d 8512      STA 0x0012
+fc1f 8513      STA 0x0013
+fc21 2079fb    JSR 0xfb79
+fc24 a50b      LDA 0x000b
+fc26 f0f9      BEQ 0xfc21
+fc28 4c2efc    JMP 0xfc2e
+fc2e a900      LDA #0x0
+fc30 850c      STA 0x000c
+fc32 a920      LDA #0x20
+fc34 8d0059    STA 0x5900
+fc37 ad005a    LDA 0x5a00
+fc3a 2901      AND #0x1
+fc3c f02d      BEQ 0xfc6b
+fc3e ad005a    LDA 0x5a00
+fc41 2902      AND #0x2
+fc43 f00f      BEQ 0xfc54
+fc45 20bffd    JSR 0xfdbf
+fc48 58        CLI
+fc49 a2ff      LDX #0xff
+fc4b 9a        TXS
+fc4c a900      LDA #0x0
+fc4e 8d0059    STA 0x5900
+fc51 4c39f0    JMP 0xf039
+fc54 a200      LDX #0x0
+fc56 bd65fc    LDA 0xfc65,X
+fc59 9d0002    STA 0x200,X
+fc5c e8        INX
+fc5d e010      CPX #0x10
+fc5f d0f5      BNE 0xfc56
+fc61 78        SEI
+fc62 4c0002    JMP 0x0200
+fc6b a955      LDA #0x55
+fc6d 8d0044    STA 0x4400
+fc70 a50b      LDA 0x000b
+fc72 693c      ADC #0x3c
+fc74 c50b      CMP 0x000b
+fc76 d0fc      BNE 0xfc74
+fc78 a9aa      LDA #0xaa
+fc7a 8d0044    STA 0x4400
+fc7d 78        SEI
+fc7e 4c00fd    JMP 0xfd00
+fc81 a900      LDA #0x0
+fc83 850c      STA 0x000c
+fc85 205efd    JSR 0xfd5e
+fc88 2096fd    JSR 0xfd96
+fc8b 58        CLI
+fc8c a50b      LDA 0x000b
+fc8e 6932      ADC #0x32
+fc90 c50b      CMP 0x000b
+fc92 d0fc      BNE 0xfc90
+fc94 a900      LDA #0x0
+fc96 8d0059    STA 0x5900
+fc99 a900      LDA #0x0
+fc9b 8d0044    STA 0x4400
+fc9e 4c99fc    JMP 0xfc99
+fd00 a200      LDX #0x0
+fd02 a955      LDA #0x55
+fd04 8d0002    STA 0x0200
+fd07 9500      STA 0x0,X
+fd09 e8        INX
+fd0a d0fb      BNE 0xfd07
+fd0c b500      LDA 0x0,X
+fd0e cd0002    CMP 0x0200
+fd11 d048      BNE 0xfd5b
+fd13 49ff      EOR #0xff
+fd15 9500      STA 0x0,X
+fd17 e8        INX
+fd18 d0f2      BNE 0xfd0c
+fd1a ad0002    LDA 0x0200
+fd1d 49ff      EOR #0xff
+fd1f 8d0002    STA 0x0200
+fd22 c955      CMP #0x55
+fd24 d0e6      BNE 0xfd0c
+fd26 a900      LDA #0x0
+fd28 85e2      STA 0x00e2
+fd2a a901      LDA #0x1
+fd2c 85e3      STA 0x00e3
+fd2e a000      LDY #0x0
+fd30 a955      LDA #0x55
+fd32 85e4      STA 0x00e4
+fd34 91e2      STA (0xe2),Y
+fd36 c8        INY
+fd37 d0fb      BNE 0xfd34
+fd39 b1e2      LDA (0xe2),Y
+fd3b c5e4      CMP 0x00e4
+fd3d d01c      BNE 0xfd5b
+fd3f 49ff      EOR #0xff
+fd41 91e2      STA (0xe2),Y
+fd43 c8        INY
+fd44 d0f3      BNE 0xfd39
+fd46 a5e4      LDA 0x00e4
+fd48 49ff      EOR #0xff
+fd4a 85e4      STA 0x00e4
+fd4c c955      CMP #0x55
+fd4e d0e9      BNE 0xfd39
+fd50 e6e3      INC 0x00e3
+fd52 a5e3      LDA 0x00e3
+fd54 c904      CMP #0x4
+fd56 d0d8      BNE 0xfd30
+fd58 4c81fc    JMP 0xfc81
+fd5b 4c00ff    JMP 0xff00
+fd5e a955      LDA #0x55
+fd60 85e4      STA 0x00e4
+fd62 a900      LDA #0x0
+fd64 85e8      STA 0x00e8
+fd66 850a      STA 0x000a
+fd68 a5e4      LDA 0x00e4
+fd6a 8d0044    STA 0x4400
+fd6d ad004c    LDA 0x4c00
+fd70 ad004c    LDA 0x4c00
+fd73 ad004c    LDA 0x4c00
+fd76 ad004c    LDA 0x4c00
+fd79 ad004c    LDA 0x4c00
+fd7c ad004c    LDA 0x4c00
+fd7f ad004c    LDA 0x4c00
+fd82 ad004c    LDA 0x4c00
+fd85 a5e8      LDA 0x00e8
+fd87 f0fc      BEQ 0xfd85
+fd89 a50a      LDA 0x000a
+fd8b c5e4      CMP 0x00e4
+fd8d d0cc      BNE 0xfd5b
+fd8f 49ff      EOR #0xff
+fd91 c955      CMP #0x55
+fd93 d0cb      BNE 0xfd60
+fd95 60        RTS
+fd96 a900      LDA #0x0
+fd98 85e0      STA 0x00e0
+fd9a 85e1      STA 0x00e1
+fd9c 85e7      STA 0x00e7
+fd9e 85e2      STA 0x00e2
+fda0 a9e2      LDA #0xe2
+fda2 85e5      STA 0x00e5
+fda4 a958      LDA #0x58
+fda6 85e6      STA 0x00e6
+fda8 a9f0      LDA #0xf0
+fdaa 85e3      STA 0x00e3
+fdac 203ffe    JSR 0xfe3f
+fdaf 60        RTS
+fdbf 78        SEI
+fdc0 d8        CLD
+fdc1 a200      LDX #0x0
+fdc3 bdb0fd    LDA 0xfdb0,X
+fdc6 8504      STA 0x0004
+fdc8 a009      LDY #0x9
+fdca 0604      ASL 0x0004
+fdcc 2a        ROL A
+fdcd 2a        ROL A
+fdce 2a        ROL A
+fdcf 8d0060    STA 0x6000
+fdd2 88        DEY
+fdd3 d0f5      BNE 0xfdca
+fdd5 e8        INX
+fdd6 e00f      CPX #0xf
+fdd8 d0e9      BNE 0xfdc3
+fdda a200      LDX #0x0
+fddc ad0060    LDA 0x6000
+fddf 4a        LSR A
+fde0 4a        LSR A
+fde1 2604      ROL 0x0004
+fde3 e8        INX
+fde4 e008      CPX #0x8
+fde6 d0f4      BNE 0xfddc
+fde8 a504      LDA 0x0004
+fdea c947      CMP #0x47
+fdec d007      BNE 0xfdf5
+fdee 20f8fd    JSR 0xfdf8
+fdf1 2021fe    JSR 0xfe21
+fdf4 60        RTS
+fdf5 4c0dff    JMP 0xff0d
+fdf8 a200      LDX #0x0
+fdfa bd0560    LDA 0x6005,X
+fdfd dd08fe    CMP 0xfe08,X
+fe00 d0f3      BNE 0xfdf5
+fe02 e8        INX
+fe03 e019      CPX #0x19
+fe05 d0f3      BNE 0xfdfa
+fe07 60        RTS
+fe21 a970      LDA #0x70
+fe23 85e3      STA 0x00e3
+fe25 a900      LDA #0x0
+fe27 85e2      STA 0x00e2
+fe29 85e0      STA 0x00e0
+fe2b 85e1      STA 0x00e1
+fe2d ad0060    LDA 0x6000
+fe30 85e5      STA 0x00e5
+fe32 ad0160    LDA 0x6001
+fe35 85e6      STA 0x00e6
+fe37 a980      LDA #0x80
+fe39 85e7      STA 0x00e7
+fe3b 203ffe    JSR 0xfe3f
+fe3e 60        RTS
+fe3f a000      LDY #0x0
+fe41 b1e2      LDA (0xe2),Y
+fe43 18        CLC
+fe44 65e0      ADC 0x00e0
+fe46 85e0      STA 0x00e0
+fe48 a5e1      LDA 0x00e1
+fe4a 6900      ADC #0x0
+fe4c 85e1      STA 0x00e1
+fe4e c8        INY
+fe4f d0f0      BNE 0xfe41
+fe51 e6e3      INC 0x00e3
+fe53 a5e3      LDA 0x00e3
+fe55 c5e7      CMP 0x00e7
+fe57 d0e8      BNE 0xfe41
+fe59 a5e5      LDA 0x00e5
+fe5b c5e0      CMP 0x00e0
+fe5d d007      BNE 0xfe66
+fe5f a5e6      LDA 0x00e6
+fe61 c5e1      CMP 0x00e1
+fe63 d001      BNE 0xfe66
+fe65 60        RTS
+fe66 4cf5fd    JMP 0xfdf5
+ff00 a900      LDA #0x0
+ff02 8d0059    STA 0x5900
+ff05 a9ff      LDA #0xff
+ff07 8d0044    STA 0x4400
+ff0a 4c05ff    JMP 0xff05
+ff0d a900      LDA #0x0
+ff0f 8d0059    STA 0x5900
+ff12 b90060    LDA 0x6000,Y
+ff15 4c12ff    JMP 0xff12
+ff18 48        PHA
+ff19 a900      LDA #0x0
+ff1b 85a8      STA 0x00a8
+ff1d 68        PLA
+ff1e 4c27ff    JMP 0xff27
+ff21 48        PHA
+ff22 a980      LDA #0x80
+ff24 85a8      STA 0x00a8
+ff26 68        PLA
+ff27 851a      STA 0x001a
+ff29 8419      STY 0x0019
+ff2b 8a        TXA
+ff2c 4a        LSR A
+ff2d 4a        LSR A
+ff2e 4a        LSR A
+ff2f 05a8      ORA 0x00a8
+ff31 8518      STA 0x0018
+ff33 a940      LDA #0x40
+ff35 0515      ORA 0x0015
+ff37 8d0150    STA 0x5001
+ff3a a51c      LDA 0x001c
+ff3c 4a        LSR A
+ff3d 4a        LSR A
+ff3e 4a        LSR A
+ff3f aa        TAX
+ff40 a519      LDA 0x0019
+ff42 8d0550    STA 0x5005
+ff45 a518      LDA 0x0018
+ff47 8d0450    STA 0x5004
+ff4a a51a      LDA 0x001a
+ff4c a41d      LDY 0x001d
+ff4e 8d0750    STA 0x5007
+ff51 88        DEY
+ff52 d0fa      BNE 0xff4e
+ff54 e618      INC 0x0018
+ff56 ca        DEX
+ff57 d0e7      BNE 0xff40
+ff59 60        RTS
+ff5a 48        PHA
+ff5b 290f      AND #0xf
+ff5d 0930      ORA #0x30
+ff5f 85a3      STA 0x00a3
+ff61 68        PLA
+ff62 4a        LSR A
+ff63 4a        LSR A
+ff64 4a        LSR A
+ff65 4a        LSR A
+ff66 290f      AND #0xf
+ff68 0930      ORA #0x30
+ff6a 85a2      STA 0x00a2
+ff6c 8a        TXA
+ff6d 290f      AND #0xf
+ff6f 0930      ORA #0x30
+ff71 85a5      STA 0x00a5
+ff73 8a        TXA
+ff74 4a        LSR A
+ff75 4a        LSR A
+ff76 4a        LSR A
+ff77 4a        LSR A
+ff78 290f      AND #0xf
+ff7a 0930      ORA #0x30
+ff7c 85a4      STA 0x00a4
+ff7e c0ff      CPY #0xff
+ff80 d009      BNE 0xff8b
+ff82 a020      LDY #0x20
+ff84 84a6      STY 0x00a6
+ff86 84a7      STY 0x00a7
+ff88 4c9dff    JMP 0xff9d
+ff8b 98        TYA
+ff8c 290f      AND #0xf
+ff8e 0930      ORA #0x30
+ff90 85a7      STA 0x00a7
+ff92 98        TYA
+ff93 4a        LSR A
+ff94 4a        LSR A
+ff95 4a        LSR A
+ff96 4a        LSR A
+ff97 290f      AND #0xf
+ff99 0930      ORA #0x30
+ff9b 85a6      STA 0x00a6
+ff9d a000      LDY #0x0
+ff9f b9a200    LDA 0xa2,Y
+ffa2 c930      CMP #0x30
+ffa4 d00a      BNE 0xffb0
+ffa6 a920      LDA #0x20
+ffa8 99a200    STA 0xa2,Y
+ffab c8        INY
+ffac c005      CPY #0x5
+ffae 90ef      BCC 0xff9f
+ffb0 a906      LDA #0x6
+ffb2 85a1      STA 0x00a1
+ffb4 60        RTS
+ffb5 78        SEI
+ffb6 08        PHP
+ffb7 48        PHA
+ffb8 98        TYA
+ffb9 48        PHA
+ffba e60b      INC 0x000b
+ffbc a003      LDY #0x3
+ffbe 18        CLC
+ffbf b90e00    LDA 0xe,Y
+ffc2 6901      ADC #0x1
+ffc4 990e00    STA 0xe,Y
+ffc7 9003      BCC 0xffcc
+ffc9 88        DEY
+ffca 10f2      BPL 0xffbe
+ffcc a50c      LDA 0x000c
+ffce f003      BEQ 0xffd3
+ffd0 202660    JSR 0x6026
+ffd3 68        PLA
+ffd4 a8        TAY
+ffd5 68        PLA
+ffd6 28        PLP
+ffd7 58        CLI
+ffd8 40        RTI
+ffd9 08        PHP
+ffda 48        PHA
+ffdb ad0048    LDA 0x4800
+ffde 850a      STA 0x000a
+ffe0 a9ff      LDA #0xff
+ffe2 85e8      STA 0x00e8
+ffe4 a50c      LDA 0x000c
+ffe6 f003      BEQ 0xffeb
+ffe8 202360    JSR 0x6023
+ffeb 68        PLA
+ffec 28        PLP
+ffed 40        RTI

@@ -80,4 +80,4 @@ On Windows, pass the built `gam8_frontend.exe` including its configuration subdi
 
 ## Source and license
 
-The core is licensed under GPL-2.0-or-later. Attribution and component licenses are listed in [NOTICE](NOTICE). Normal builds use the checked-in CPU decoder. To regenerate it, run `python tools/generate_cpu.py <MAME source>/src/devices/cpu/m6502` with the pinned source revision. No BIOS or cartridge image is included.
+The core is licensed under GPL-2.0-or-later. Attribution and component licenses are listed in [NOTICE](NOTICE). Normal builds use the checked-in CPU decoder. To regenerate it, run `python tools/generate_cpu.py <MAME source>/src/devices/cpu/m6502` with the pinned source revision. Core release packages contain no BIOS or cartridge images. The [BIOS analysis project](analysis/gamate-bios/README.md) contains the Ghidra databases and cartridge-call reference.
