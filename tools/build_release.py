@@ -19,7 +19,7 @@ DESKTOP_TARGETS = (
     ("linux-arm64", "aarch64-linux-gnu.2.17", "so"),
 )
 ANDROID_ABIS = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-INFO_FILE = Path("info/gam8_libretro.info")
+CORE_NAMES = ("gam8", "gam82p")
 LICENSE_FILES = ("LICENSE", "NOTICE", "third_party/MAME-BSD.txt")
 LICENSE_BUNDLE = Path("licenses/gam8/COPYING.txt")
 
@@ -29,21 +29,23 @@ def build_desktop(zig, scratch, packages):
         print(f"Building {name}", flush=True)
         package = packages / name
         package.mkdir(parents=True)
-        library = package / f"gam8_libretro.{extension}"
         flags = []
         if extension == "so":
             flags.extend(("-fPIC", "-Wl,-z,defs", "-Wl,--version-script=link.T"))
         if name == "linux-armv7":
             flags.append("-mcpu=arm1176jzf_s")
-        subprocess.run(
-            [zig, "cc", "-std=c11", "-O2", "-DNDEBUG", "-fvisibility=hidden",
-             "-target", target, "-shared", *flags, "src/core.c", "src/machine.c",
-             "src/psg.c", "-o", library],
-            cwd=ROOT, check=True,
-            env=dict(os.environ, ZIG_GLOBAL_CACHE_DIR=str(scratch / "zig-global"),
-                     ZIG_LOCAL_CACHE_DIR=str(scratch / "zig-local")),
-        )
-        yield Path(name), library
+        for core in CORE_NAMES:
+            library = package / f"{core}_libretro.{extension}"
+            variant = ["-DGAM8_TWO_PLAYER"] if core == "gam82p" else []
+            subprocess.run(
+                [zig, "cc", "-std=c11", "-O2", "-DNDEBUG", "-fvisibility=hidden",
+                 "-target", target, "-shared", *flags, *variant, "src/core.c",
+                 "src/machine.c", "src/psg.c", "-o", library],
+                cwd=ROOT, check=True,
+                env=dict(os.environ, ZIG_GLOBAL_CACHE_DIR=str(scratch / "zig-global"),
+                         ZIG_LOCAL_CACHE_DIR=str(scratch / "zig-local")),
+            )
+            yield Path(name), core, library
 
 
 def build_android(ndk_build, scratch, packages):
@@ -59,18 +61,22 @@ def build_android(ndk_build, scratch, packages):
         name = Path("android") / abi
         package = packages / name
         package.mkdir(parents=True)
-        library = package / "gam8_libretro_android.so"
-        shutil.copy2(libraries / abi / "libretro.so", library)
-        yield name, library
+        for core, module in zip(CORE_NAMES, ("retro", "gam82p")):
+            library = package / f"{core}_libretro_android.so"
+            shutil.copy2(libraries / abi / f"lib{module}.so", library)
+            yield name, core, library
 
 
 def existing_builds():
-    targets = [(Path(name), f"gam8_libretro.{ext}") for name, _, ext in DESKTOP_TARGETS]
-    targets.extend((Path("android") / abi, "gam8_libretro_android.so") for abi in ANDROID_ABIS)
-    for name, filename in targets:
+    targets = [(Path(name), ext) for name, _, ext in DESKTOP_TARGETS]
+    targets.extend((Path("android") / abi, "so") for abi in ANDROID_ABIS)
+    for name, extension in targets:
+        suffix = "_android" if name.parts[0] == "android" else ""
         destination = ROOT / "dist" / name
-        library = destination / "cores" / filename
-        yield name, library if library.is_file() else destination / filename
+        for core in CORE_NAMES:
+            filename = f"{core}_libretro{suffix}.{extension}"
+            library = destination / "cores" / filename
+            yield name, core, library if library.is_file() else destination / filename
 
 
 def publish(builds, staging):
@@ -78,27 +84,34 @@ def publish(builds, staging):
         filename + "\n\n" + (ROOT / filename).read_text(encoding="utf-8").rstrip()
         for filename in LICENSE_FILES
     ) + "\n"
-    for name, library in builds:
+    for name, core_name, library in builds:
         if not library.is_file() or not library.stat().st_size:
             raise OSError(f"Missing build output for {name}: {library}")
         package = staging / name
-        for folder in ("cores", INFO_FILE.parent, LICENSE_BUNDLE.parent):
-            (package / folder).mkdir(parents=True)
+        info_file = Path(f"info/{core_name}_libretro.info")
+        for folder in ("cores", info_file.parent, LICENSE_BUNDLE.parent):
+            (package / folder).mkdir(parents=True, exist_ok=True)
         shutil.copy2(library, package / "cores" / library.name)
-        shutil.copy2(ROOT / INFO_FILE, package / INFO_FILE)
+        shutil.copy2(ROOT / info_file, package / info_file)
         (package / LICENSE_BUNDLE).write_text(licenses, encoding="utf-8")
 
-    for name, library in builds:
+    for name, core_name, library in builds:
         destination = ROOT / "dist" / name
         core = Path("cores") / library.name
-        for relative_path in (core, INFO_FILE, LICENSE_BUNDLE):
+        info_file = Path(f"info/{core_name}_libretro.info")
+        for relative_path in (core, info_file):
             output = destination / relative_path
             output.parent.mkdir(parents=True, exist_ok=True)
             (staging / name / relative_path).replace(output)
+        staged_license = staging / name / LICENSE_BUNDLE
+        if staged_license.is_file():
+            license_path = destination / LICENSE_BUNDLE
+            license_path.parent.mkdir(parents=True, exist_ok=True)
+            staged_license.replace(license_path)
         # Retire only known outputs of the flat package layout.
-        obsolete = [library.name, INFO_FILE.name, *LICENSE_FILES]
+        obsolete = [library.name, info_file.name, *LICENSE_FILES]
         if library.suffix == ".dll":
-            obsolete.append("libgam8_libretro.dll.a")
+            obsolete.append(f"lib{core_name}_libretro.dll.a")
         for filename in obsolete:
             (destination / filename).unlink(missing_ok=True)
         third_party = destination / "third_party"

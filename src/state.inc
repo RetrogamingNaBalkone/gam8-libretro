@@ -95,31 +95,48 @@ static void machine_state(stream_t *s, machine_t *m)
     FIELD(p->output[0]);
     FIELD(p->output[1]);
 }
+static void link_state(stream_t *s, machine_t *m)
+{
+    FIELD(m->link_out);
+    FIELD(m->link_in);
+    FIELD(m->link_clocks);
+    FIELD(m->link_ready);
+}
 #undef FIELD
 enum { STATE_HEADER = 20, STATE_DISPLAY = 18 };
 size_t retro_serialize_size(void)
 {
     stream_t count = {0};
     machine_state(&count, &machine);
-    return STATE_HEADER + count.pos + STATE_DISPLAY + WIDTH * HEIGHT * 4;
+    if (SCREEN_COUNT == 2)
+        link_state(&count, &machine);
+    return STATE_HEADER + count.pos * SCREEN_COUNT + STATE_DISPLAY + PIXELS * 4;
 }
 bool retro_serialize(void *data, size_t size)
 {
+#ifndef GAM8_TWO_PLAYER
+    if (link_net.started)
+        return false;
+#endif
     size_t needed = retro_serialize_size();
     if (!cart || !data || size < needed)
         return false;
     stream_t s = {(uint8_t *)data, NULL, 0};
-    scalar(&s, 0x31534d47, 4);
+    scalar(&s, SCREEN_COUNT == 2 ? 0x32534d47 : 0x31534d47, 4);
     scalar(&s, state_version, 4);
     scalar(&s, cart_id, 4);
     scalar(&s, bios_id, 4);
     scalar(&s, 0, 4);
-    machine_state(&s, &machine);
+    for (unsigned i = 0; i < SCREEN_COUNT; ++i) {
+        machine_state(&s, &machines[i]);
+        if (SCREEN_COUNT == 2)
+            link_state(&s, &machines[i]);
+    }
     scalar(&s, valid_history, 1);
     scalar(&s, ghost, 1);
     for (unsigned i = 0; i < 4; ++i)
         scalar(&s, colors[i], 4);
-    for (unsigned i = 0; i < WIDTH * HEIGHT; ++i)
+    for (unsigned i = 0; i < PIXELS; ++i)
         scalar(&s, valid_history ? history[i] : 0, 4);
     uint32_t crc = gamate_crc32(s.out + STATE_HEADER, needed - STATE_HEADER);
     s.pos = 16;
@@ -139,27 +156,39 @@ static bool sane(const machine_t *m)
 }
 bool retro_unserialize(const void *data, size_t size)
 {
+#ifndef GAM8_TWO_PLAYER
+    if (link_net.started)
+        return false;
+#endif
     size_t needed = retro_serialize_size();
     if (!cart || !data || size < needed)
         return false;
     stream_t s = {NULL, (const uint8_t *)data, 0};
-    if (scalar(&s, 0, 4) != 0x31534d47 || scalar(&s, 0, 4) != state_version || scalar(&s, 0, 4) != cart_id ||
+    if (scalar(&s, 0, 4) != (SCREEN_COUNT == 2 ? 0x32534d47 : 0x31534d47) || scalar(&s, 0, 4) != state_version || scalar(&s, 0, 4) != cart_id ||
         scalar(&s, 0, 4) != bios_id ||
         scalar(&s, 0, 4) != gamate_crc32(s.in + STATE_HEADER, needed - STATE_HEADER))
         return false;
     // Static scratch keeps console port stacks small and failure atomic.
-    static machine_t next;
-    machine_state(&s, &next);
-    if (!sane(&next))
+    static machine_t next[SCREEN_COUNT];
+    for (unsigned i = 0; i < SCREEN_COUNT; ++i) {
+        machine_state(&s, &next[i]);
+        if (SCREEN_COUNT == 2)
+            link_state(&s, &next[i]);
+        if (!sane(&next[i]) || next[i].link_clocks > 8 || next[i].link_ready > 1)
+            return false;
+    }
+#ifdef GAM8_TWO_PLAYER
+    if (next[0].line_phase != next[1].line_phase || next[0].audio_phase != next[1].audio_phase)
         return false;
-    machine = next;
+#endif
+    memcpy(machines, next, sizeof(next));
     bool restore = scalar(&s, 0, 1) != 0;
     if (scalar(&s, 0, 1) != ghost)
         restore = false;
     for (unsigned i = 0; i < 4; ++i)
         if (scalar(&s, 0, 4) != colors[i])
             restore = false;
-    for (unsigned i = 0; i < WIDTH * HEIGHT; ++i)
+    for (unsigned i = 0; i < PIXELS; ++i)
         history[i] = (uint32_t)scalar(&s, 0, 4);
     valid_history = restore;
     return true;

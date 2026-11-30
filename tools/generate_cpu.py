@@ -57,7 +57,7 @@ for name in dict.fromkeys(dispatch):
         if "m_inst_state = -1;" in code: continue
         if "prefetch();" in code:
             out+=["            c->IR=read_bus(m,c->PC);",f"            c->micro={number}; return;",
-                  f"        case {number}:","            if (c->irq_sampled && !(c->P & F_I)) {",
+                  f"        case {number}:","            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {",
                   "                c->irq_taken=true; c->IR=0;", "            } else ++c->PC;"]
             number+=1
             continue

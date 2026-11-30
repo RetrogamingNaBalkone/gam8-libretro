@@ -78,7 +78,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=10; return;
         case 10:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -110,7 +110,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=17; return;
         case 17:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -176,7 +176,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=32; return;
         case 32:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -193,7 +193,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=36; return;
         case 36:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -212,7 +212,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=40; return;
         case 40:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -238,7 +238,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=46; return;
         case 46:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -266,7 +266,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=52; return;
         case 52:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -283,7 +283,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=56; return;
         case 56:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -298,7 +298,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=59; return;
         case 59:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -311,7 +311,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=62; return;
         case 62:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -330,7 +330,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=65; return;
         case 65:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -352,7 +352,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=70; return;
         case 70:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -376,7 +376,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=75; return;
         case 75:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -407,7 +407,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=82; return;
         case 82:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -440,7 +440,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=89; return;
         case 89:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -470,7 +470,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=95; return;
         case 95:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -503,7 +503,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=102; return;
         case 102:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -544,7 +544,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=111; return;
         case 111:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -565,7 +565,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=116; return;
         case 116:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -588,7 +588,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=121; return;
         case 121:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -619,7 +619,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=128; return;
         case 128:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -652,7 +652,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=135; return;
         case 135:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -665,7 +665,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=138; return;
         case 138:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -696,7 +696,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=144; return;
         case 144:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -708,7 +708,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=147; return;
         case 147:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -746,7 +746,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=155; return;
         case 155:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -774,7 +774,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=161; return;
         case 161:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -805,7 +805,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=167; return;
         case 167:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -841,7 +841,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=175; return;
         case 175:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -879,7 +879,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=183; return;
         case 183:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -911,7 +911,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=190; return;
         case 190:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -943,7 +943,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=197; return;
         case 197:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -984,7 +984,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=206; return;
         case 206:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1002,7 +1002,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=210; return;
         case 210:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1021,7 +1021,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=214; return;
         case 214:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1047,7 +1047,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=220; return;
         case 220:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1075,7 +1075,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=226; return;
         case 226:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1096,7 +1096,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=231; return;
         case 231:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             c->P = c->TMP; // Do *not* move it before the prefetch
@@ -1112,7 +1112,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=234; return;
         case 234:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1125,7 +1125,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=237; return;
         case 237:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1148,7 +1148,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=242; return;
         case 242:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1172,7 +1172,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=247; return;
         case 247:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1203,7 +1203,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=254; return;
         case 254:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1236,7 +1236,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=261; return;
         case 261:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1266,7 +1266,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=267; return;
         case 267:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1299,7 +1299,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=274; return;
         case 274:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1340,7 +1340,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=283; return;
         case 283:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1363,7 +1363,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=288; return;
         case 288:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1394,7 +1394,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=295; return;
         case 295:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1427,7 +1427,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=302; return;
         case 302:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1440,7 +1440,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=305; return;
         case 305:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1471,7 +1471,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=311; return;
         case 311:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1509,7 +1509,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=319; return;
         case 319:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1540,7 +1540,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=325; return;
         case 325:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1576,7 +1576,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=333; return;
         case 333:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1614,7 +1614,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=341; return;
         case 341:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1645,7 +1645,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=348; return;
         case 348:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1677,7 +1677,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=355; return;
         case 355:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1718,7 +1718,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=364; return;
         case 364:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1737,7 +1737,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=368; return;
         case 368:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1763,7 +1763,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=374; return;
         case 374:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1791,7 +1791,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=380; return;
         case 380:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1808,7 +1808,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=384; return;
         case 384:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1823,7 +1823,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=387; return;
         case 387:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1836,7 +1836,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=390; return;
         case 390:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1850,7 +1850,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=393; return;
         case 393:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1868,7 +1868,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=397; return;
         case 397:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1892,7 +1892,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=402; return;
         case 402:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1923,7 +1923,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=409; return;
         case 409:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1956,7 +1956,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=416; return;
         case 416:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -1986,7 +1986,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=422; return;
         case 422:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2019,7 +2019,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=429; return;
         case 429:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2060,7 +2060,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=438; return;
         case 438:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2083,7 +2083,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=443; return;
         case 443:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2114,7 +2114,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=450; return;
         case 450:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2147,7 +2147,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=457; return;
         case 457:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2159,7 +2159,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=460; return;
         case 460:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             c->P &= ~F_I; // Do *not* move it before the prefetch
@@ -2191,7 +2191,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=466; return;
         case 466:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2229,7 +2229,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=474; return;
         case 474:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2260,7 +2260,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=480; return;
         case 480:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2296,7 +2296,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=488; return;
         case 488:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2334,7 +2334,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=496; return;
         case 496:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2365,7 +2365,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=503; return;
         case 503:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2396,7 +2396,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=510; return;
         case 510:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2436,7 +2436,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=519; return;
         case 519:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2454,7 +2454,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=523; return;
         case 523:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2480,7 +2480,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=529; return;
         case 529:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2507,7 +2507,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=535; return;
         case 535:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2529,7 +2529,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=540; return;
         case 540:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2543,7 +2543,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=543; return;
         case 543:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2556,7 +2556,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=546; return;
         case 546:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2571,7 +2571,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=549; return;
         case 549:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2597,7 +2597,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=555; return;
         case 555:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2620,7 +2620,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=560; return;
         case 560:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2651,7 +2651,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=567; return;
         case 567:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2683,7 +2683,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=574; return;
         case 574:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2713,7 +2713,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=580; return;
         case 580:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2745,7 +2745,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=587; return;
         case 587:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2785,7 +2785,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=596; return;
         case 596:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2807,7 +2807,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=601; return;
         case 601:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2838,7 +2838,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=608; return;
         case 608:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2870,7 +2870,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=615; return;
         case 615:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2882,7 +2882,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=618; return;
         case 618:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             c->P |= F_I; // Do *not* move it before the prefetch
@@ -2913,7 +2913,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=624; return;
         case 624:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2950,7 +2950,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=632; return;
         case 632:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -2980,7 +2980,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=638; return;
         case 638:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3016,7 +3016,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=646; return;
         case 646:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3053,7 +3053,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=654; return;
         case 654:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3066,7 +3066,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=657; return;
         case 657:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3096,7 +3096,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=664; return;
         case 664:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3127,7 +3127,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=671; return;
         case 671:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3144,7 +3144,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=675; return;
         case 675:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3161,7 +3161,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=679; return;
         case 679:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3178,7 +3178,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=683; return;
         case 683:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3196,7 +3196,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=687; return;
         case 687:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3210,7 +3210,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=690; return;
         case 690:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3224,7 +3224,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=693; return;
         case 693:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3239,7 +3239,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=696; return;
         case 696:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3261,7 +3261,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=701; return;
         case 701:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3283,7 +3283,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=706; return;
         case 706:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3305,7 +3305,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=711; return;
         case 711:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3328,7 +3328,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=716; return;
         case 716:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3358,7 +3358,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=722; return;
         case 722:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3387,7 +3387,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=729; return;
         case 729:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3421,7 +3421,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=736; return;
         case 736:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3442,7 +3442,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=741; return;
         case 741:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3463,7 +3463,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=746; return;
         case 746:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3484,7 +3484,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=751; return;
         case 751:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3507,7 +3507,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=756; return;
         case 756:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3521,7 +3521,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=759; return;
         case 759:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3547,7 +3547,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=765; return;
         case 765:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3560,7 +3560,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=768; return;
         case 768:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3592,7 +3592,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=774; return;
         case 774:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3623,7 +3623,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=780; return;
         case 780:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3649,7 +3649,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=786; return;
         case 786:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3680,7 +3680,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=792; return;
         case 792:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3711,7 +3711,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=798; return;
         case 798:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3725,7 +3725,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=801; return;
         case 801:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3756,7 +3756,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=808; return;
         case 808:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3770,7 +3770,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=811; return;
         case 811:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3801,7 +3801,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=818; return;
         case 818:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3819,7 +3819,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=822; return;
         case 822:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3837,7 +3837,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=826; return;
         case 826:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3855,7 +3855,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=830; return;
         case 830:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3873,7 +3873,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=834; return;
         case 834:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3887,7 +3887,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=837; return;
         case 837:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3901,7 +3901,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=840; return;
         case 840:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3915,7 +3915,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=843; return;
         case 843:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3929,7 +3929,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=846; return;
         case 846:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3952,7 +3952,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=851; return;
         case 851:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3975,7 +3975,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=856; return;
         case 856:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -3998,7 +3998,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=861; return;
         case 861:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4021,7 +4021,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=866; return;
         case 866:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4051,7 +4051,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=872; return;
         case 872:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4083,7 +4083,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=879; return;
         case 879:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4115,7 +4115,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=886; return;
         case 886:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4137,7 +4137,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=891; return;
         case 891:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4159,7 +4159,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=896; return;
         case 896:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4181,7 +4181,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=901; return;
         case 901:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4204,7 +4204,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=906; return;
         case 906:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4217,7 +4217,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=909; return;
         case 909:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4246,7 +4246,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=915; return;
         case 915:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4260,7 +4260,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=918; return;
         case 918:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4291,7 +4291,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=924; return;
         case 924:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4321,7 +4321,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=930; return;
         case 930:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4350,7 +4350,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=936; return;
         case 936:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4379,7 +4379,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=942; return;
         case 942:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4408,7 +4408,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=948; return;
         case 948:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4422,7 +4422,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=951; return;
         case 951:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4453,7 +4453,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=958; return;
         case 958:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4493,7 +4493,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=967; return;
         case 967:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4511,7 +4511,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=971; return;
         case 971:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4529,7 +4529,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=975; return;
         case 975:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4556,7 +4556,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=981; return;
         case 981:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4583,7 +4583,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=987; return;
         case 987:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4597,7 +4597,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=990; return;
         case 990:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4611,7 +4611,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=993; return;
         case 993:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4625,7 +4625,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=996; return;
         case 996:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4645,7 +4645,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=999; return;
         case 999:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4668,7 +4668,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1004; return;
         case 1004:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4691,7 +4691,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1009; return;
         case 1009:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4723,7 +4723,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1016; return;
         case 1016:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4755,7 +4755,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1023; return;
         case 1023:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4785,7 +4785,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1029; return;
         case 1029:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4817,7 +4817,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1036; return;
         case 1036:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4857,7 +4857,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1045; return;
         case 1045:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4879,7 +4879,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1050; return;
         case 1050:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4911,7 +4911,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1057; return;
         case 1057:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4943,7 +4943,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1064; return;
         case 1064:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4956,7 +4956,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1067; return;
         case 1067:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -4986,7 +4986,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1073; return;
         case 1073:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5023,7 +5023,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1081; return;
         case 1081:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5053,7 +5053,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1087; return;
         case 1087:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5090,7 +5090,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1095; return;
         case 1095:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5127,7 +5127,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1103; return;
         case 1103:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5141,7 +5141,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1106; return;
         case 1106:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5172,7 +5172,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1113; return;
         case 1113:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5212,7 +5212,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1122; return;
         case 1122:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5230,7 +5230,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1126; return;
         case 1126:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5248,7 +5248,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1130; return;
         case 1130:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5275,7 +5275,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1136; return;
         case 1136:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5302,7 +5302,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1142; return;
         case 1142:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5316,7 +5316,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1145; return;
         case 1145:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5330,7 +5330,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1148; return;
         case 1148:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5353,7 +5353,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1153; return;
         case 1153:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5376,7 +5376,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1158; return;
         case 1158:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5408,7 +5408,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1165; return;
         case 1165:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5440,7 +5440,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1172; return;
         case 1172:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5470,7 +5470,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1178; return;
         case 1178:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5502,7 +5502,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1185; return;
         case 1185:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5542,7 +5542,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1194; return;
         case 1194:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5564,7 +5564,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1199; return;
         case 1199:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5596,7 +5596,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1206; return;
         case 1206:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5628,7 +5628,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1213; return;
         case 1213:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5641,7 +5641,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1216; return;
         case 1216:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5671,7 +5671,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1222; return;
         case 1222:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5708,7 +5708,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1230; return;
         case 1230:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5738,7 +5738,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1236; return;
         case 1236:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5775,7 +5775,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1244; return;
         case 1244:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5812,7 +5812,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1252; return;
         case 1252:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;
@@ -5852,7 +5852,7 @@ static void cpu_tick(machine_t *m, bool irq)
             c->IR=read_bus(m,c->PC);
             c->micro=1261; return;
         case 1261:
-            if (c->irq_sampled && !(c->P & F_I)) {
+            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {
                 c->irq_taken=true; c->IR=0;
             } else ++c->PC;
             break;

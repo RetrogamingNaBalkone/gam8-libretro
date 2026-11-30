@@ -7,6 +7,7 @@
 static const uint8_t *rom, *firmware;
 static size_t rom_mask;
 static enum board board_type;
+static bool cable_connected;
 enum { F_C = 1, F_Z = 2, F_I = 4, F_D = 8, F_B = 16, F_E = 32, F_V = 64, F_N = 128 };
 static uint8_t read_bus(machine_t *m, uint16_t addr);
 static void write_bus(machine_t *m, uint16_t addr, uint8_t data);
@@ -69,7 +70,8 @@ void machine_reset(machine_t *m)
     m->psg.rng = 1;
     psg_write(&m->psg, 13, 0);
     m->cpu.micro = CPU_RESET;
-    m->cpu.irq_taken = m->cpu.irq_sampled = 0;
+    m->cpu.irq_taken = m->cpu.irq_sampled = m->cpu.nmi_pending = 0;
+    m->link_out = m->link_in = m->link_clocks = m->link_ready = 0;
 }
 
 void machine_power(machine_t *m)
@@ -147,6 +149,10 @@ static uint8_t read_bus(machine_t *m, uint16_t addr)
     case 0x11:
         return m->joy;
     case 0x12:
+        return m->link_in;
+    case 0x13:
+        if (m->link_clocks && !--m->link_clocks)
+            m->link_ready = 1;
         return 0;
     case 0x14:
         if ((addr & 7) == 6)
@@ -168,7 +174,10 @@ static void write_bus(machine_t *m, uint16_t addr, uint8_t data)
         m->ram[addr & 1023] = data;
     else if (addr >= 0x6000 && addr < 0xe000)
         cartridge_write(m, addr, data);
-    else if ((addr >> 10) == 0x10) {
+    else if (cable_connected && (addr >> 10) == 0x11) {
+        m->link_out = data;
+        m->link_clocks = 8;
+    } else if ((addr >> 10) == 0x10) {
 #ifdef GAMATE_TRACE_PSG
         GAMATE_TRACE_PSG(addr & 15, data);
 #endif
@@ -225,39 +234,77 @@ static void scanline(const machine_t *m, unsigned line, uint8_t *dst)
     }
 }
 
+static unsigned line_cycles(machine_t *m)
+{
+    // Distribute fractional clocks across scanlines at MAME's 60.8093 Hz.
+    uint64_t budget = m->line_phase + (uint64_t)CPU_HZ * 10000;
+    const unsigned divisor = 608093u * HEIGHT;
+    m->line_phase = (uint32_t)(budget % divisor);
+    return (unsigned)(budget / divisor);
+}
+
+static void machine_cycle(machine_t *m, int16_t *pcm, size_t *samples)
+{
+#ifdef GAMATE_TRACE_CLOCK
+    GAMATE_TRACE_CLOCK();
+#endif
+    if (!--m->irq_timer) {
+        m->irq_timer = 16384;
+        m->irq_width = 10;
+    }
+    cpu_tick(m, m->irq_width != 0);
+    if (m->irq_width)
+        --m->irq_width;
+    m->sound_phase += AY_RATE;
+    if (m->sound_phase >= CPU_HZ) {
+        m->sound_phase -= CPU_HZ;
+        source_sample(m);
+    }
+    m->audio_phase += SAMPLE_RATE;
+    if (m->audio_phase >= CPU_HZ) {
+        m->audio_phase -= CPU_HZ;
+        output_sample(m, pcm + 2 * *samples);
+        ++*samples;
+    }
+}
+
 size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm)
 {
     size_t samples = 0;
     for (unsigned line = 0; line < HEIGHT; ++line) {
         scanline(m, line, pixels + line * WIDTH);
-        // Distribute fractional clocks across scanlines at MAME's 60.8093 Hz.
-        uint64_t budget = m->line_phase + (uint64_t)CPU_HZ * 10000;
-        const unsigned divisor = 608093u * HEIGHT;
-        unsigned cycles = (unsigned)(budget / divisor);
-        m->line_phase = (uint32_t)(budget % divisor);
-        while (cycles--) {
-#ifdef GAMATE_TRACE_CLOCK
-            GAMATE_TRACE_CLOCK();
-#endif
-            if (!--m->irq_timer) {
-                m->irq_timer = 16384;
-                m->irq_width = 10;
-            }
-            cpu_tick(m, m->irq_width != 0);
-            if (m->irq_width)
-                --m->irq_width;
-            m->sound_phase += AY_RATE;
-            if (m->sound_phase >= CPU_HZ) {
-                m->sound_phase -= CPU_HZ;
-                source_sample(m);
-            }
-            m->audio_phase += SAMPLE_RATE;
-            if (m->audio_phase >= CPU_HZ) {
-                m->audio_phase -= CPU_HZ;
-                output_sample(m, pcm + 2 * samples);
-                ++samples;
-            }
-        }
+        unsigned cycles = line_cycles(m);
+        while (cycles--)
+            machine_cycle(m, pcm, &samples);
     }
     return samples;
+}
+
+static void deliver_byte(machine_t *sender, machine_t *receiver)
+{
+    if (!sender->link_ready)
+        return;
+    sender->link_ready = 0;
+    receiver->link_in = sender->link_out;
+    receiver->cpu.nmi_pending = 1;
+}
+
+size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *pcm[2])
+{
+    size_t samples[2] = {0, 0};
+    cable_connected = true;
+    for (unsigned line = 0; line < HEIGHT; ++line) {
+        scanline(&machines[0], line, pixels[0] + line * WIDTH);
+        scanline(&machines[1], line, pixels[1] + line * WIDTH);
+        unsigned cycles = line_cycles(&machines[0]);
+        machines[1].line_phase = machines[0].line_phase;
+        while (cycles--) {
+            machine_cycle(&machines[0], pcm[0], &samples[0]);
+            machine_cycle(&machines[1], pcm[1], &samples[1]);
+            deliver_byte(&machines[0], &machines[1]);
+            deliver_byte(&machines[1], &machines[0]);
+        }
+    }
+    cable_connected = false;
+    return samples[0];
 }

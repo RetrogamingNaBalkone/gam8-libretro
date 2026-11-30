@@ -10,6 +10,37 @@
             exit(1);                                                                               \
         }                                                                                          \
     } while (0)
+
+static void check_link(void)
+{
+    static uint8_t firmware[4096], screens[2][WIDTH * HEIGHT];
+    static int16_t pcm[2][1600];
+    static machine_t peers[2];
+    uint8_t *video[2] = {screens[0], screens[1]};
+    int16_t *audio[2] = {pcm[0], pcm[1]};
+    /* Send the joypad value with eight clocks, then wait with IRQ masked. */
+    const uint8_t program[] = {
+        0x78, 0xad, 0x00, 0x44, 0x8d, 0x00, 0x44, 0xa2, 0x08,
+        0xad, 0x00, 0x4c, 0xca, 0xd0, 0xfa, 0x4c, 0x0f, 0xe0
+    };
+    /* Read the byte in the NMI handler and store it in RAM. */
+    const uint8_t nmi[] = {0xad, 0x00, 0x48, 0x85, 0x30, 0x40};
+    memcpy(firmware, program, sizeof(program));
+    memcpy(firmware + 0x100, nmi, sizeof(nmi));
+    firmware[0xffb] = 0xe1;
+    firmware[0xffd] = 0xe0;
+    machine_cart(NULL, 0, firmware, PLAIN);
+    machine_power(&peers[0]);
+    machine_power(&peers[1]);
+    peers[0].joy = 0x35;
+    peers[1].joy = 0xa6;
+    CHECK(machine_linked_frame(peers, video, audio) == 789);
+    CHECK(peers[0].ram[0x30] == 0xa6 && peers[1].ram[0x30] == 0x35);
+    machine_power(&peers[0]);
+    CHECK(machine_frame(&peers[0], video[0], audio[0]) == 789);
+    CHECK(peers[0].ram[0x30] == 255 && !peers[0].link_clocks);
+}
+
 int main(void)
 {
     static uint8_t firmware_image[4096], image[65536], pixels[WIDTH * HEIGHT];
@@ -76,6 +107,7 @@ int main(void)
     CHECK(m.psg.output[1] > m.psg.output[0]);
     machine_reset(&m);
     CHECK(!m.unlocked && m.ram[0] == 0x43 && m.cursor == 0);
+    check_link();
     puts("Device diagnostics passed");
     return 0;
 }

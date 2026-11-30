@@ -16,16 +16,30 @@ static retro_input_poll_t poll;
 static retro_input_state_t input;
 static retro_log_printf_t logger;
 static const struct retro_vfs_interface *vfs;
-static machine_t machine;
+#ifdef GAM8_TWO_PLAYER
+enum { SCREEN_COUNT = 2 };
+#else
+enum { SCREEN_COUNT = 1 };
+#endif
+enum { FRAME_WIDTH = WIDTH * SCREEN_COUNT, PIXELS = FRAME_WIDTH * HEIGHT };
+static machine_t machines[2];
+#define machine (machines[0])
+static uint8_t second_lcd[WIDTH * HEIGHT];
+static int16_t second_pcm[1600];
 static uint8_t *cart, bios[4096], lcd[WIDTH * HEIGHT];
-static uint32_t history[WIDTH * HEIGHT], colors[4], cart_id, bios_id;
+static uint32_t history[PIXELS], colors[4], cart_id, bios_id;
 // Version 1 identified the board from the cartridge CRC and size alone.
 static unsigned state_version = 1;
-static uint16_t frame565[WIDTH * HEIGHT];
+static uint16_t frame565[PIXELS];
 static int16_t pcm[1600];
 static unsigned ghost;
-static bool valid_history, rgb565, pad = true;
+static bool valid_history, rgb565, pad[2] = {true, true};
 static char preset[4096];
+
+#ifndef GAM8_TWO_PLAYER
+static bool error_message(const char *message);
+#include "netplay.inc"
+#endif
 
 static struct retro_core_option_v2_definition defs[] = {
     {"gamate_palette",
@@ -96,8 +110,8 @@ void retro_set_input_poll(retro_input_poll_t cb) { poll = cb; }
 void retro_set_input_state(retro_input_state_t cb) { input = cb; }
 void retro_set_controller_port_device(unsigned port, unsigned device)
 {
-    if (!port)
-        pad = (device & RETRO_DEVICE_MASK) == RETRO_DEVICE_JOYPAD;
+    if (port < SCREEN_COUNT)
+        pad[port] = (device & RETRO_DEVICE_MASK) == RETRO_DEVICE_JOYPAD;
 }
 
 void retro_init(void)
@@ -106,21 +120,25 @@ void retro_init(void)
     struct retro_vfs_interface_info files = {1, NULL};
     logger = env(RETRO_ENVIRONMENT_GET_LOG_INTERFACE, &log) ? log.log : NULL;
     vfs = env(RETRO_ENVIRONMENT_GET_VFS_INTERFACE, &files) ? files.iface : NULL;
-    pad = true;
+    pad[0] = pad[1] = true;
 }
 unsigned retro_api_version(void) { return RETRO_API_VERSION; }
 void retro_get_system_info(struct retro_system_info *info)
 {
     memset(info, 0, sizeof(*info));
+#ifdef GAM8_TWO_PLAYER
+    info->library_name = "Gam82P";
+#else
     info->library_name = "Gam8";
+#endif
     info->library_version = "0.1";
     info->valid_extensions = "bin";
 }
 void retro_get_system_av_info(struct retro_system_av_info *info)
 {
-    info->geometry.base_width = info->geometry.max_width = WIDTH;
+    info->geometry.base_width = info->geometry.max_width = FRAME_WIDTH;
     info->geometry.base_height = info->geometry.max_height = HEIGHT;
-    info->geometry.aspect_ratio = (float)WIDTH / HEIGHT;
+    info->geometry.aspect_ratio = (float)FRAME_WIDTH / HEIGHT;
     info->timing.fps = 60.8093;
     info->timing.sample_rate = SAMPLE_RATE;
 }
@@ -254,21 +272,25 @@ static bool error_message(const char *message)
     env(RETRO_ENVIRONMENT_SET_MESSAGE, &msg);
     return false;
 }
-#define BUTTON(id, label)                                                                          \
+#define BUTTON(port, id, label)                                                                          \
     {                                                                                              \
-        0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_##id, label                              \
+        port, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_##id, label                              \
     }
 bool retro_load_game(const struct retro_game_info *game)
 {
-    static struct retro_input_descriptor buttons[] = {BUTTON(UP, "Up"),
-                                                      BUTTON(DOWN, "Down"),
-                                                      BUTTON(LEFT, "Left"),
-                                                      BUTTON(RIGHT, "Right"),
-                                                      BUTTON(A, "A"),
-                                                      BUTTON(B, "B"),
-                                                      BUTTON(START, "Start/Pause"),
-                                                      BUTTON(SELECT, "Select"),
-                                                      {0}};
+    static struct retro_input_descriptor buttons[] = {
+        BUTTON(0, UP, "Up"), BUTTON(0, DOWN, "Down"),
+        BUTTON(0, LEFT, "Left"), BUTTON(0, RIGHT, "Right"),
+        BUTTON(0, A, "A"), BUTTON(0, B, "B"),
+        BUTTON(0, START, "Start/Pause"), BUTTON(0, SELECT, "Select"),
+#ifdef GAM8_TWO_PLAYER
+        BUTTON(1, UP, "Up"), BUTTON(1, DOWN, "Down"),
+        BUTTON(1, LEFT, "Left"), BUTTON(1, RIGHT, "Right"),
+        BUTTON(1, A, "A"), BUTTON(1, B, "B"),
+        BUTTON(1, START, "Start/Pause"), BUTTON(1, SELECT, "Select"),
+#endif
+        {0}
+    };
     const char *system = NULL;
     if (cart || !game || !game->data)
         return error_message("Invalid Gamate cartridge.");
@@ -298,21 +320,38 @@ bool retro_load_game(const struct retro_game_info *game)
     state_version = use_multicart && pcb != machine_board(cart_id, game->size, false) ? 2 : 1;
     machine_cart(cart, game->size, bios, pcb);
     machine_power(&machine);
+    if (SCREEN_COUNT == 2)
+        machine_power(&machines[1]);
     valid_history = false;
     preset_path(system, game->path);
     options();
     env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, buttons);
+#ifndef GAM8_TWO_PLAYER
+    env(RETRO_ENVIRONMENT_SET_NETPACKET_INTERFACE, (void *)&net_callbacks);
+#endif
     return true;
 }
 
 void retro_reset(void)
 {
-    if (cart)
+#ifndef GAM8_TWO_PLAYER
+    if (link_net.started) {
+        link_net.reset_requested = true;
+        return;
+    }
+#endif
+    if (cart) {
         machine_reset(&machine);
+        if (SCREEN_COUNT == 2)
+            machine_reset(&machines[1]);
+    }
     valid_history = false;
 }
 void retro_unload_game(void)
 {
+#ifndef GAM8_TWO_PLAYER
+    net_stop();
+#endif
     machine_cart(NULL, 0, NULL, PLAIN);
     free(cart);
     cart = NULL;
@@ -331,25 +370,58 @@ static unsigned blend_channel(uint8_t target, uint8_t prev, unsigned weight)
     return mixed == prev ? target : mixed;
 }
 
-void retro_run(void)
+static uint8_t buttons(unsigned port)
 {
     static const unsigned ids[] = {RETRO_DEVICE_ID_JOYPAD_UP,    RETRO_DEVICE_ID_JOYPAD_DOWN,
                                    RETRO_DEVICE_ID_JOYPAD_LEFT,  RETRO_DEVICE_ID_JOYPAD_RIGHT,
                                    RETRO_DEVICE_ID_JOYPAD_A,     RETRO_DEVICE_ID_JOYPAD_B,
                                    RETRO_DEVICE_ID_JOYPAD_START, RETRO_DEVICE_ID_JOYPAD_SELECT};
+    uint8_t joy = 255;
+    for (unsigned i = 0; pad[port] && i < 8; ++i)
+        if (input(port, RETRO_DEVICE_JOYPAD, 0, ids[i]))
+            joy &= ~(1u << i);
+    return joy;
+}
+
+void retro_run(void)
+{
     if (!cart)
         return;
     bool update = false;
     if (env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &update) && update)
         options();
     poll();
-    machine.joy = 255;
-    for (unsigned i = 0; pad && i < 8; ++i)
-        if (input(0, RETRO_DEVICE_JOYPAD, 0, ids[i]))
-            machine.joy &= ~(1u << i);
-    size_t samples = machine_frame(&machine, lcd, pcm);
-    for (size_t i = 0; i < WIDTH * HEIGHT; ++i) {
-        uint32_t c = colors[lcd[i]];
+    uint8_t *screens[2] = {lcd, second_lcd};
+    int16_t *sound[2] = {pcm, second_pcm};
+    uint8_t joy = buttons(0);
+    size_t samples;
+    unsigned visible = 0;
+#ifndef GAM8_TWO_PLAYER
+    if (link_net.send && link_net.peer != NO_PEER && !link_net.mismatch) {
+        if (net_waiting_for_frame(joy)) {
+            video(NULL, WIDTH, HEIGHT, 0);
+            return;
+        }
+        samples = machine_linked_frame(machines, screens, sound);
+        visible = link_net.side;
+        if (visible)
+            memcpy(pcm, second_pcm, samples * 2 * sizeof(*pcm));
+    } else
+#endif
+    if (SCREEN_COUNT == 2) {
+        machine.joy = joy;
+        machines[1].joy = buttons(1);
+        samples = machine_linked_frame(machines, screens, sound);
+        for (size_t i = 0; i < samples * 2; ++i)
+            pcm[i] = ((int)pcm[i] + second_pcm[i]) / 2;
+    } else {
+        machine.joy = joy;
+        samples = machine_frame(&machine, lcd, pcm);
+    }
+    for (size_t i = 0; i < PIXELS; ++i) {
+        size_t row = i / FRAME_WIDTH;
+        size_t column = i % FRAME_WIDTH;
+        uint32_t c = colors[screens[visible + column / WIDTH][row * WIDTH + column % WIDTH]];
         if (ghost && valid_history && c != history[i]) {
             uint32_t prev = history[i];
             c = (blend_channel(c >> 16, prev >> 16, ghost) << 16) |
@@ -361,7 +433,7 @@ void retro_run(void)
             frame565[i] = (uint16_t)(((c >> 8) & 0xf800) | ((c >> 5) & 0x7e0) | ((c >> 3) & 31));
     }
     valid_history = true;
-    video(rgb565 ? (void *)frame565 : (void *)history, WIDTH, HEIGHT, WIDTH * (rgb565 ? 2 : 4));
+    video(rgb565 ? (void *)frame565 : (void *)history, FRAME_WIDTH, HEIGHT, FRAME_WIDTH * (rgb565 ? 2 : 4));
     if (batch)
         batch(pcm, samples);
     else if (audio)
@@ -370,7 +442,12 @@ void retro_run(void)
 }
 void *retro_get_memory_data(unsigned id)
 {
-    return cart && id == RETRO_MEMORY_SYSTEM_RAM ? machine.ram : NULL;
+    unsigned side = 0;
+#ifndef GAM8_TWO_PLAYER
+    if (link_net.started)
+        side = link_net.side;
+#endif
+    return cart && id == RETRO_MEMORY_SYSTEM_RAM ? machines[side].ram : NULL;
 }
 size_t retro_get_memory_size(unsigned id)
 {
