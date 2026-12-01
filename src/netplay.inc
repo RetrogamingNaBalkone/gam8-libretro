@@ -5,7 +5,7 @@ enum { INPUT_DELAY = 6, INPUT_WINDOW = 16, NO_PEER = UINT16_MAX };
 static struct {
     retro_netpacket_send_t send;
     uint16_t peer;
-    unsigned side;
+    unsigned side, hello_retry;
     uint32_t frame, sent, received;
     uint8_t input[2][INPUT_WINDOW];
     bool reset[2][INPUT_WINDOW];
@@ -16,6 +16,7 @@ static void reset_net_peer(uint16_t peer)
 {
     link_net.peer = peer;
     link_net.frame = 0;
+    link_net.hello_retry = 0;
     link_net.sent = link_net.received = INPUT_DELAY;
     memset(link_net.input, 255, sizeof(link_net.input));
     memset(link_net.reset, 0, sizeof(link_net.reset));
@@ -76,15 +77,21 @@ static uint32_t net_read_word(const uint8_t *bytes)
            (uint32_t)bytes[2] << 16 | (uint32_t)bytes[3] << 24;
 }
 
-static void net_send_hello(void)
+static void RETRO_CALLCONV net_poll(void)
 {
-    if (link_net.hello_sent || !link_net.send)
+    if (!cart || !link_net.send || link_net.peer == NO_PEER)
+        return;
+    // RetroArch calls poll after promoting the client from spectator to player.
+    // A packet sent earlier from retro_run can reach the host before promotion.
+    if (link_net.hello_sent && (link_net.hello_received || link_net.mismatch ||
+                               ++link_net.hello_retry < INPUT_WINDOW))
         return;
     uint8_t hello[10] = {0};
     net_word(hello + 1, cart_id);
     net_word(hello + 5, bios_id);
     hello[9] = (uint8_t)state_version;
     link_net.hello_sent = true;
+    link_net.hello_retry = 0;
     link_net.send(RETRO_NETPACKET_RELIABLE | RETRO_NETPACKET_FLUSH_HINT,
                   hello, sizeof(hello), link_net.peer);
 }
@@ -98,7 +105,6 @@ static void RETRO_CALLCONV net_receive(const void *data, size_t size, uint16_t i
         if (net_read_word(bytes + 1) != cart_id || net_read_word(bytes + 5) != bios_id ||
             bytes[9] != state_version) {
             link_net.mismatch = true;
-            net_send_hello();
             error_message("Gam8 link requires matching cartridge, BIOS and cartridge board.");
             return;
         }
@@ -115,14 +121,13 @@ static void RETRO_CALLCONV net_receive(const void *data, size_t size, uint16_t i
 }
 
 static const struct retro_netpacket_callback net_callbacks = {
-    net_start, net_receive, net_stop, NULL, net_connected, net_disconnected, "gam8-link-1"
+    net_start, net_receive, net_stop, net_poll, net_connected, net_disconnected, "gam8-link-1"
 };
 
 static bool net_waiting_for_frame(uint8_t joy)
 {
     const int flags = RETRO_NETPACKET_RELIABLE | RETRO_NETPACKET_FLUSH_HINT;
-    net_send_hello();
-    if (!link_net.hello_received)
+    if (!link_net.hello_sent || !link_net.hello_received)
         return true;
     if (!link_net.started) {
         machine_power(&machines[0]);

@@ -24,6 +24,13 @@ A standalone software-rendered Bit Corporation Gamate emulator for RetroArch. Th
 
 Use the D-pad, A, B, Start/Pause and Select on RetroPad port 1. Save states require the same cartridge image, BIOS and board.
 
+### Link multiplayer
+
+- **Gam82P** runs two linked Gamates side by side in one RetroArch instance. Load one cartridge as usual and assign a RetroPad to each RetroArch input port. Port 1 controls the left screen and port 2 controls the right screen.
+- **Gam8** uses RetroArch Netplay to link two players, each with a single screen and their own port 1 controls. Both players need the same game, BIOS revision and cartridge board setting. Start or join the room before entering the game's two-player mode. The pair boots when the connection is established. Use a RetroArch build with the libretro netpacket interface.
+
+See the [link guide](docs/link.md) for game setup, BIOS entry points and the protocols used by the cartridges.
+
 ### Pico palette files
 
 Copy the game's Pico preset to `<System/BIOS>/gamate/palettes/<cartridge basename>.ini`, then select **Game (INI)**. For example, `Cube Up (World).bin` uses `Cube Up (World).ini`. The file contains four six-digit RGB values, accepts LF or CRLF and uses the same shade order as pico-gamate.
@@ -50,7 +57,7 @@ For a release rebuild, install Python 3, Zig and the Android NDK outside the che
 python tools/build_release.py
 ```
 
-Use `py` in place of `python` if your Windows installation uses the Python launcher. Put `zig` and `ndk-build` on `PATH` or pass their paths with `--zig` and `--ndk-build`. One run builds Windows x86/x64, Linux x86/x64/ARMv7 hard-float/ARM64 and Android armeabi-v7a/arm64-v8a/x86/x86_64. It publishes the whole matrix after all builds succeed. To repackage the existing binaries, run `python tools/build_release.py --repack`.
+Use `py` in place of `python` if your Windows installation uses the Python launcher. Put `zig` and `ndk-build` on `PATH` or pass their paths with `--zig` and `--ndk-build`. One run builds Gam8 and Gam82P for Windows x86/x64, Linux x86/x64/ARMv7 hard-float/ARM64 and Android armeabi-v7a/arm64-v8a/x86/x86_64. It publishes the whole matrix after all builds succeed. To repackage the existing binaries, run `python tools/build_release.py --repack`.
 
 For a native development build with a C compiler and CMake:
 

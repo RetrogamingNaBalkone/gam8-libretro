@@ -151,6 +151,7 @@ static uint8_t read_bus(machine_t *m, uint16_t addr)
     case 0x12:
         return m->link_in;
     case 0x13:
+        // The sender reads this address eight times after loading the byte.
         if (m->link_clocks && !--m->link_clocks)
             m->link_ready = 1;
         return 0;

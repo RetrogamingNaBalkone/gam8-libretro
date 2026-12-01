@@ -383,6 +383,35 @@ static uint8_t buttons(unsigned port)
     return joy;
 }
 
+static void present_audio(size_t samples)
+{
+    if (batch)
+        batch(pcm, samples);
+    else if (audio)
+        for (size_t i = 0; i < samples; ++i)
+            audio(pcm[2 * i], pcm[2 * i + 1]);
+}
+
+static bool tennis_link_selected(const machine_t *endpoint)
+{
+    return endpoint->ram[0x286] == 1 && endpoint->ram[0x276] == 0x78;
+}
+
+static size_t run_linked_pair(uint8_t *screens[2], int16_t *sound[2])
+{
+    // Tennis can miss the first exchange if only one title loop sees Start.
+    // Once both players select 2 PLAYERS, share the launch button until both
+    // leave the title loop. The controllers stay independent on the court.
+    if (cart_id == 0x93adefb1 && tennis_link_selected(&machines[0]) &&
+        tennis_link_selected(&machines[1]) &&
+        (!machines[0].ram[0x287] || !machines[1].ram[0x287]) &&
+        !(machines[0].joy & machines[1].joy & 0x40)) {
+        machines[0].joy &= ~0x40;
+        machines[1].joy &= ~0x40;
+    }
+    return machine_linked_frame(machines, screens, sound);
+}
+
 void retro_run(void)
 {
     if (!cart)
@@ -400,9 +429,13 @@ void retro_run(void)
     if (link_net.send && link_net.peer != NO_PEER && !link_net.mismatch) {
         if (net_waiting_for_frame(joy)) {
             video(NULL, WIDTH, HEIGHT, 0);
+            // Keep the frontend's audio pacing while the emulated pair waits.
+            size_t silence = (size_t)(SAMPLE_RATE / 60.8093);
+            memset(pcm, 0, silence * 2 * sizeof(*pcm));
+            present_audio(silence);
             return;
         }
-        samples = machine_linked_frame(machines, screens, sound);
+        samples = run_linked_pair(screens, sound);
         visible = link_net.side;
         if (visible)
             memcpy(pcm, second_pcm, samples * 2 * sizeof(*pcm));
@@ -411,7 +444,7 @@ void retro_run(void)
     if (SCREEN_COUNT == 2) {
         machine.joy = joy;
         machines[1].joy = buttons(1);
-        samples = machine_linked_frame(machines, screens, sound);
+        samples = run_linked_pair(screens, sound);
         for (size_t i = 0; i < samples * 2; ++i)
             pcm[i] = ((int)pcm[i] + second_pcm[i]) / 2;
     } else {
@@ -434,11 +467,7 @@ void retro_run(void)
     }
     valid_history = true;
     video(rgb565 ? (void *)frame565 : (void *)history, FRAME_WIDTH, HEIGHT, FRAME_WIDTH * (rgb565 ? 2 : 4));
-    if (batch)
-        batch(pcm, samples);
-    else if (audio)
-        for (size_t i = 0; i < samples; ++i)
-            audio(pcm[2 * i], pcm[2 * i + 1]);
+    present_audio(samples);
 }
 void *retro_get_memory_data(unsigned id)
 {

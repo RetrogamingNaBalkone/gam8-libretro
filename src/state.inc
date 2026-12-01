@@ -103,7 +103,11 @@ static void link_state(stream_t *s, machine_t *m)
     FIELD(m->link_ready);
 }
 #undef FIELD
-enum { STATE_HEADER = 20, STATE_DISPLAY = 18 };
+enum {
+    STATE_HEADER = 20,
+    STATE_DISPLAY = 18,
+    STATE_MAGIC = SCREEN_COUNT == 2 ? 0x32534d47 : 0x31534d47
+};
 size_t retro_serialize_size(void)
 {
     stream_t count = {0};
@@ -122,7 +126,7 @@ bool retro_serialize(void *data, size_t size)
     if (!cart || !data || size < needed)
         return false;
     stream_t s = {(uint8_t *)data, NULL, 0};
-    scalar(&s, SCREEN_COUNT == 2 ? 0x32534d47 : 0x31534d47, 4);
+    scalar(&s, STATE_MAGIC, 4);
     scalar(&s, state_version, 4);
     scalar(&s, cart_id, 4);
     scalar(&s, bios_id, 4);
@@ -164,7 +168,8 @@ bool retro_unserialize(const void *data, size_t size)
     if (!cart || !data || size < needed)
         return false;
     stream_t s = {NULL, (const uint8_t *)data, 0};
-    if (scalar(&s, 0, 4) != (SCREEN_COUNT == 2 ? 0x32534d47 : 0x31534d47) || scalar(&s, 0, 4) != state_version || scalar(&s, 0, 4) != cart_id ||
+    if (scalar(&s, 0, 4) != STATE_MAGIC || scalar(&s, 0, 4) != state_version ||
+        scalar(&s, 0, 4) != cart_id ||
         scalar(&s, 0, 4) != bios_id ||
         scalar(&s, 0, 4) != gamate_crc32(s.in + STATE_HEADER, needed - STATE_HEADER))
         return false;
