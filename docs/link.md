@@ -15,13 +15,18 @@ On RetroArch 1.22.2, disable second-instance run-ahead before loading a cartridg
 | Mighty Boxer (C1-041) | Select **2 PLAY** and press Start on one side to launch the linked introduction. Wait for **BOXER SELECT** on both screens. Pick the boxers and press Start on both controllers to advance to the ring. |
 | World Cup Soccer (C1-045) | When the title menu is visible, select the second row on both sides. Press Start on one side. Both should enter the game-time menu, skipping the solo team selection. |
 | Tennis (C1-023) | Select **2 PLAYERS** on both sides, then press Start on either side. Both should see the two-player level table before the court appears. |
-| Pipemania (C1-022) | Wait for **PUSH START** on both screens. Press Down on one controller to select linked play, then press Start. The level cards should say **PLAY 01** and **PLAY 02**. Both boards display **YOU** and **OPP** scores. |
+
+### Pipemania (C1-022)
+
+The link startup is timing-sensitive. In paired emulation, wait for the full **PUSH START** prompt on both screens. Hold Down on **one** controller for about half a second, then release it and press Start on **that same controller**. The intended result is **PLAY 01** and **PLAY 02**, followed by two boards with **YOU** and **OPP** scores. If a board has only one score or the other console stays on the title screen, reset the pair and retry.
+
+A quick tap can assign both link roles and still leave one board in solo mode. Starting from the other controller can leave both consoles at the title screen. Pressing Down on both controllers can make their role selection collide. The ROM has a linked round and restart path, but original-console play has not been verified.
 
 Fantasy Travel (C1-057) contains link code and calls its dispatch routine during play. The ordinary startup path stays in solo mode. A player-accessible way to set the link roles has not been verified. Kiki Inland (C1-046) starts a solo stage and had no serial activity in the checked paths. Bomb Blaster and Brick Blaster use alternating players on one console.
 
 ## Console interface
 
-Production Gamate units have a five-contact `EXT` port. Contemporary coverage advertised a connection cable. The available software establishes the byte interface seen by the CPU. The factory cable wiring, signal levels, order of bits and hardware timing remain unverified. A collector also reported partial results with a homemade cable and Baseball. [Hardware photos](https://fuji.12bit.club/gamate/hardware/) · [Contemporary announcement](https://www.backoldgaming.com/data/medias/files/player-one-n7/Player_One_numero_07.pdf#page=8) · [Hardware experiment](https://bootleg.games/BGC_Forum/index.php?topic=781.15)
+Production Gamate units have a five-contact `EXT` port. Contemporary coverage announced a link cable, but no retail sale or production cable is documented in the sources below. In 2013, a collector reported reaching the Baseball title screen on two Gamates with a homemade cable. Pressing Start froze the game. A working two-console match remains undocumented in these sources. The BIOS and cartridge code establish the byte interface seen by the CPU. The pinout, signal levels, bit order and hardware timing remain unverified. [Hardware photos](https://fuji.12bit.club/gamate/hardware/) · [Contemporary announcement](https://www.backoldgaming.com/data/medias/files/player-one-n7/Player_One_numero_07.pdf#page=8) · [Collector's test report](https://www.tapatalk.com/groups/pgc_forums/gamate-discussion-t693-s30.html)
 
 | 6502 access | Observed use |
 |---|---|
@@ -70,4 +75,4 @@ RetroArch carries a separate protocol called `gam8-link-1` via `RETRO_ENVIRONMEN
 
 ## Verification
 
-The six games listed above reached linked gameplay with the UMC BIOS and the listed No-Intro images. Tennis and Pipemania also reached gameplay through two Windows x64 RetroArch 1.22.2 processes connected over localhost. The synthetic device test exercises byte transfer in both directions with normal IRQs masked and checks that a single console receives no link interrupt. [Device test](../tests/devices.c)
+The five games in the table reached linked gameplay with the UMC BIOS and the listed No-Intro images. Tennis also reached gameplay through two Windows x64 RetroArch 1.22.2 processes connected over localhost. Pipemania reached the linked boards in a scripted localhost run. Follow-up paired-emulation tests with both BIOS revisions reached **GAME OVER** on both boards and restarted the round. They also reproduced failed starts with short taps and with Start on the non-initiating controller. The synthetic device test exercises byte transfer in both directions with normal IRQs masked and checks that a single console receives no link interrupt. [Device test](../tests/devices.c)
