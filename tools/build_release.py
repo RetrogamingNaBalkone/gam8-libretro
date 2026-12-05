@@ -22,6 +22,8 @@ ANDROID_ABIS = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 CORE_NAMES = ("gam8", "gam82p")
 LICENSE_FILES = ("LICENSE", "NOTICE", "third_party/MAME-BSD.txt")
 LICENSE_BUNDLE = Path("licenses/gam8/COPYING.txt")
+RK3326_PACKAGE = "rk3326-arkos"
+RK3326_ARCHES = (("aarch64", "linux-arm64"), ("armhf", "linux-armv7"))
 
 
 def build_desktop(zig, scratch, packages):
@@ -120,6 +122,36 @@ def publish(builds, staging):
         print(f"Published dist/{name.as_posix()}/{core.as_posix()}", flush=True)
 
 
+def publish_rk3326(staging):
+    """Assemble an SD card overlay for ArkOS-style RK3326 handhelds from the Linux ARM builds."""
+    template = ROOT / "packaging" / RK3326_PACKAGE
+    package = staging / RK3326_PACKAGE
+    install = package / "ports" / "gam8-install"
+    for directory in ("gamate", "bios"):
+        (package / directory).mkdir(parents=True)
+    for arch, source in RK3326_ARCHES:
+        (install / arch).mkdir(parents=True)
+        for core in CORE_NAMES:
+            for relative_path in (f"cores/{core}_libretro.so", f"info/{core}_libretro.info"):
+                library = ROOT / "dist" / source / relative_path
+                if not library.is_file() or not library.stat().st_size:
+                    raise OSError(f"Missing build output for {RK3326_PACKAGE}: {library}")
+                shutil.copy2(library, install / arch / Path(relative_path).name)
+    shutil.copy2(ROOT / "dist" / "linux-arm64" / LICENSE_BUNDLE, install / LICENSE_BUNDLE.name)
+    for name, target in (("Install Gam8.sh", package / "ports"), ("README.txt", package)):
+        text = (template / name).read_text(encoding="utf-8").replace("\r\n", "\n")
+        (target / name).write_bytes(text.encode("utf-8"))
+
+    destination = ROOT / "dist" / RK3326_PACKAGE
+    for path in sorted(package.rglob("*")):
+        output = destination / path.relative_to(package)
+        if path.is_dir():
+            output.mkdir(parents=True, exist_ok=True)
+        else:
+            path.replace(output)
+    print(f"Published dist/{RK3326_PACKAGE}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repack", action="store_true", help="Package the existing dist binaries without recompiling")
@@ -146,6 +178,7 @@ def main():
             builds = list(build_desktop(Path(zig).resolve(), scratch, packages))
             builds.extend(build_android(Path(ndk_build).resolve(), scratch, packages))
         publish(builds, scratch / "release")
+        publish_rk3326(scratch / "release")
     except (OSError, subprocess.CalledProcessError, KeyboardInterrupt) as error:
         print(f"Release build failed: {error or type(error).__name__}", file=sys.stderr)
         return 1
