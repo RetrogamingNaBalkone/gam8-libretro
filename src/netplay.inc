@@ -132,7 +132,7 @@ static bool net_waiting_for_frame(uint8_t joy)
     if (!link_net.started) {
         machine_power(&machines[0]);
         machine_power(&machines[1]);
-        valid_history = false;
+        reset_history = true;
         link_net.started = true;
         if (logger)
             logger(RETRO_LOG_INFO, "Gam8 link connected as player %u.\n", link_net.side + 1);
@@ -156,7 +156,7 @@ static bool net_waiting_for_frame(uint8_t joy)
     if (link_net.reset[0][index] || link_net.reset[1][index]) {
         machine_reset(&machines[0]);
         machine_reset(&machines[1]);
-        valid_history = false;
+        reset_history = true;
     }
     machines[0].joy = link_net.input[0][index];
     machines[1].joy = link_net.input[1][index];

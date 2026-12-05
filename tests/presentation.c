@@ -10,6 +10,12 @@
 static const char *ini, *shared_ini, *selected = "game", *strength = "off";
 static uint32_t first, first_four[4];
 static bool dirty = true;
+static enum retro_av_enable_flags av_flags = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+static enum retro_savestate_context state_context;
+static bool av_supported, duplicated;
+static unsigned audio_calls;
+static size_t last_samples;
+static int16_t last_pcm[1600];
 static struct retro_vfs_file_handle *open_ini(const char *p, unsigned mode, unsigned hints)
 {
     (void)mode;
@@ -36,6 +42,14 @@ static int64_t read_ini(struct retro_vfs_file_handle *f, void *buf, uint64_t n)
 }
 static bool environment(unsigned cmd, void *data)
 {
+    if (cmd == RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE) {
+        *(enum retro_av_enable_flags *)data = av_flags;
+        return av_supported;
+    }
+    if (cmd == RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT) {
+        *(enum retro_savestate_context *)data = state_context;
+        return true;
+    }
     if (cmd == RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE) {
         *(bool *)data = dirty;
         dirty = false;
@@ -50,16 +64,132 @@ static bool environment(unsigned cmd, void *data)
 }
 static void present(const void *p, unsigned w, unsigned h, size_t pitch)
 {
-    CHECK(w == 160 && h == 150);
+    CHECK(w == FRAME_WIDTH && h == HEIGHT);
+    duplicated = !p;
+    if (!p) {
+        CHECK(!pitch);
+        return;
+    }
     if (rgb565) {
-        CHECK(pitch == 320);
+        CHECK(pitch == FRAME_WIDTH * 2);
         first = *(const uint16_t *)p;
     } else {
-        CHECK(pitch == 640);
+        CHECK(pitch == FRAME_WIDTH * 4);
         first = *(const uint32_t *)p;
         memcpy(first_four, p, sizeof(first_four));
     }
 }
+static size_t sound(const int16_t *samples, size_t count)
+{
+    CHECK(count * 2 <= sizeof(last_pcm) / sizeof(*last_pcm));
+    ++audio_calls;
+    last_samples = count;
+    memcpy(last_pcm, samples, count * 2 * sizeof(*samples));
+    return count;
+}
+
+static void seed_ghost_history(void)
+{
+    strength = "medium";
+    dirty = true;
+    valid_history = false;
+    memset(machine.vram, 0, sizeof(machine.vram));
+    retro_run();
+    CHECK(!first);
+    for (unsigned i = 0; i < sizeof(machine.vram); i += 2)
+        machine.vram[i] = 255;
+    retro_run();
+    CHECK(history[0] == 0x7f7f7f);
+}
+
+static void check_hidden_frames(void)
+{
+    static uint32_t previous[PIXELS];
+    static uint16_t previous565[PIXELS];
+    av_supported = true;
+    for (unsigned format = 0; format < 2; ++format) {
+        rgb565 = format != 0;
+        seed_ghost_history();
+        retro_run();
+        uint32_t expected = first;
+        for (unsigned dupes = 0; dupes < 2; ++dupes) {
+            can_dupe = dupes != 0;
+            seed_ghost_history();
+            uint32_t previous_first = first;
+            memcpy(previous, history, sizeof(previous));
+            memcpy(previous565, frame565, sizeof(previous565));
+            unsigned calls = audio_calls;
+            av_flags = 0;
+            retro_run();
+            CHECK(duplicated == can_dupe && first == previous_first && audio_calls == calls + 1);
+            CHECK(valid_history && !memcmp(previous, history, sizeof(previous)) &&
+                  !memcmp(previous565, frame565, sizeof(previous565)));
+            av_flags = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+            retro_run();
+            CHECK(!duplicated && first == expected);
+        }
+    }
+    can_dupe = rgb565 = false;
+}
+
+static void check_hard_audio_mute(void *state, size_t size)
+{
+    CHECK(retro_serialize(state, size));
+    unsigned calls = audio_calls;
+    av_flags = RETRO_AV_ENABLE_HARD_DISABLE_AUDIO;
+    retro_run();
+    CHECK(audio_calls == calls);
+    av_flags = RETRO_AV_ENABLE_VIDEO;
+    retro_run();
+    CHECK(audio_calls == calls + 1);
+    size_t count = last_samples;
+    int16_t expected[1600];
+    memcpy(expected, last_pcm, count * 2 * sizeof(*expected));
+    CHECK(retro_unserialize(state, size));
+    retro_run();
+    retro_run();
+    CHECK(last_samples == count && !memcmp(expected, last_pcm, count * 2 * sizeof(*expected)));
+    av_flags = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+}
+
+static void check_runahead_history(void *state, size_t size)
+{
+    const enum retro_savestate_context contexts[] = {
+        RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE,
+        RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY,
+    };
+    for (unsigned i = 0; i < sizeof(contexts) / sizeof(*contexts); ++i) {
+        state_context = contexts[i];
+        seed_ghost_history();
+        av_flags = RETRO_AV_ENABLE_AUDIO;
+        retro_run();
+        CHECK(retro_serialize(state, size));
+        av_flags = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+        retro_run();
+        CHECK(first == 0xbfbfbf && retro_unserialize(state, size));
+        CHECK(valid_history && history[0] == 0xbfbfbf);
+        retro_run();
+        CHECK(first == 0xdfdfdf);
+    }
+    state_context = RETRO_SAVESTATE_CONTEXT_NORMAL;
+}
+
+static void check_history_reset(void *state, size_t size)
+{
+    seed_ghost_history();
+    CHECK(retro_serialize(state, size));
+    reset_history = true;
+    CHECK(retro_unserialize(state, size) && valid_history && !reset_history);
+    retro_run();
+    CHECK(first == 0xbfbfbf);
+
+    reset_history = true;
+    CHECK(retro_serialize(state, size));
+    CHECK(retro_unserialize(state, size) && !valid_history && !reset_history && !history[0]);
+    retro_run();
+    CHECK(first == 0xffffff);
+}
+
 static void poll_input(void) {}
 static int16_t press(unsigned p, unsigned d, unsigned i, unsigned id)
 {
@@ -77,6 +207,7 @@ int main(void)
     vfs = &fs;
     env = environment;
     video = present;
+    batch = sound;
     poll = poll_input;
     input = press;
     preset_path("system", "roms/test.bin");
@@ -88,6 +219,8 @@ int main(void)
     bios[0xffd] = 0xe0;
     machine_cart(cart, 16384, bios, PLAIN);
     machine_power(&machine);
+    if (SCREEN_COUNT == 2)
+        machine_power(&machines[1]);
     ini = "[palette]\r\nrgb0=000000\r\nrgb1=FFFFFF\r\nrgb2=101112\r\nrgb3=667788\r\n";
     retro_run();
     CHECK(first == 0 && machine.joy == 0xdf);
@@ -105,6 +238,16 @@ int main(void)
     CHECK(retro_unserialize(state, size));
     retro_run();
     CHECK(first == 0xbfbfbf);
+    check_hidden_frames();
+    check_hard_audio_mute(state, size);
+    check_history_reset(state, size);
+    check_runahead_history(state, size);
+    // A declining environment callback can leave an arbitrary output value.
+    av_supported = false;
+    av_flags = RETRO_AV_ENABLE_HARD_DISABLE_AUDIO;
+    unsigned calls = audio_calls;
+    retro_run();
+    CHECK(!duplicated && first == 0xefefef && audio_calls == calls + 1);
     const char *strengths[] = {"light", "medium", "strong"};
     for (unsigned i = 0; i < 3; ++i) {
         strength = strengths[i];

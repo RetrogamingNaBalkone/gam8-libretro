@@ -34,6 +34,7 @@ static uint16_t frame565[PIXELS];
 static int16_t pcm[1600];
 static unsigned ghost;
 static bool valid_history, rgb565, pad[2] = {true, true};
+static bool can_dupe, pending_options, reset_history;
 static char preset[4096], default_preset[4096];
 
 #ifndef GAM8_TWO_PLAYER
@@ -382,7 +383,12 @@ bool retro_load_game(const struct retro_game_info *game)
     machine_power(&machine);
     if (SCREEN_COUNT == 2)
         machine_power(&machines[1]);
+    bool duplicate = false;
+    can_dupe = env(RETRO_ENVIRONMENT_GET_CAN_DUPE, &duplicate) && duplicate;
+    memset(history, 0, sizeof(history));
+    memset(frame565, 0, sizeof(frame565));
     valid_history = false;
+    pending_options = reset_history = false;
     preset_path(system, game->path);
     options();
     env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, buttons);
@@ -472,48 +478,24 @@ static size_t run_linked_pair(uint8_t *screens[2], int16_t *sound[2])
     return machine_linked_frame(machines, screens, sound);
 }
 
-void retro_run(void)
+static void present_video(bool repeat)
 {
-    if (!cart)
-        return;
-    bool update = false;
-    if (env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &update) && update)
-        options();
-    poll();
-    uint8_t *screens[2] = {lcd, second_lcd};
-    int16_t *sound[2] = {pcm, second_pcm};
-    uint8_t joy = buttons(0);
-    size_t samples;
-    unsigned visible = 0;
-#ifndef GAM8_TWO_PLAYER
-    if (link_net.send && link_net.peer != NO_PEER && !link_net.mismatch) {
-        if (net_waiting_for_frame(joy)) {
-            video(NULL, WIDTH, HEIGHT, 0);
-            // Keep the frontend's audio pacing while the emulated pair waits.
-            size_t silence = (size_t)(SAMPLE_RATE / 60.8093);
-            memset(pcm, 0, silence * 2 * sizeof(*pcm));
-            present_audio(silence);
-            return;
-        }
-        samples = run_linked_pair(screens, sound);
-        visible = link_net.side;
-        if (visible)
-            memcpy(pcm, second_pcm, samples * 2 * sizeof(*pcm));
-    } else
-#endif
-    if (SCREEN_COUNT == 2) {
-        machine.joy = joy;
-        machines[1].joy = buttons(1);
-        samples = run_linked_pair(screens, sound);
-        for (size_t i = 0; i < samples * 2; ++i)
-            pcm[i] = ((int)pcm[i] + second_pcm[i]) / 2;
-    } else {
-        machine.joy = joy;
-        samples = machine_frame(&machine, lcd, pcm);
-    }
+    if (repeat && can_dupe)
+        video(NULL, FRAME_WIDTH, HEIGHT, 0);
+    else
+        video(rgb565 ? (void *)frame565 : (void *)history, FRAME_WIDTH, HEIGHT,
+              FRAME_WIDTH * (rgb565 ? 2 : 4));
+}
+
+static void render_video(uint8_t *screens[2], unsigned visible)
+{
 #ifdef GAMATE_BENCH_VIDEO_BEGIN
     GAMATE_BENCH_VIDEO_BEGIN();
 #endif
+    if (reset_history) {
+        valid_history = false;
+        reset_history = false;
+    }
     for (size_t i = 0; i < PIXELS; ++i) {
         size_t row = i / FRAME_WIDTH;
         size_t column = i % FRAME_WIDTH;
@@ -532,8 +514,64 @@ void retro_run(void)
 #ifdef GAMATE_BENCH_VIDEO_END
     GAMATE_BENCH_VIDEO_END();
 #endif
-    video(rgb565 ? (void *)frame565 : (void *)history, FRAME_WIDTH, HEIGHT, FRAME_WIDTH * (rgb565 ? 2 : 4));
-    present_audio(samples);
+}
+
+void retro_run(void)
+{
+    if (!cart)
+        return;
+    const enum retro_av_enable_flags normal = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
+    enum retro_av_enable_flags flags = normal;
+    if (!env(RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE, &flags))
+        flags = normal;
+    bool show_video = (flags & RETRO_AV_ENABLE_VIDEO) != 0;
+    bool send_audio = !(flags & RETRO_AV_ENABLE_HARD_DISABLE_AUDIO);
+    bool update = false;
+    if (env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &update) && update)
+        pending_options = true;
+    if (show_video && pending_options) {
+        options();
+        pending_options = false;
+    }
+    poll();
+    uint8_t *screens[2] = {lcd, second_lcd};
+    int16_t *sound[2] = {pcm, second_pcm};
+    uint8_t joy = buttons(0);
+    size_t samples;
+    unsigned visible = 0;
+#ifndef GAM8_TWO_PLAYER
+    if (link_net.send && link_net.peer != NO_PEER && !link_net.mismatch) {
+        if (net_waiting_for_frame(joy)) {
+            present_video(true);
+            // Keep the frontend's audio pacing while the emulated pair waits.
+            if (send_audio) {
+                size_t silence = (size_t)(SAMPLE_RATE / 60.8093);
+                memset(pcm, 0, silence * 2 * sizeof(*pcm));
+                present_audio(silence);
+            }
+            return;
+        }
+        samples = run_linked_pair(show_video ? screens : NULL, sound);
+        visible = link_net.side;
+        if (visible)
+            memcpy(pcm, second_pcm, samples * 2 * sizeof(*pcm));
+    } else
+#endif
+    if (SCREEN_COUNT == 2) {
+        machine.joy = joy;
+        machines[1].joy = buttons(1);
+        samples = run_linked_pair(show_video ? screens : NULL, sound);
+        for (size_t i = 0; i < samples * 2; ++i)
+            pcm[i] = ((int)pcm[i] + second_pcm[i]) / 2;
+    } else {
+        machine.joy = joy;
+        samples = machine_frame(&machine, show_video ? lcd : NULL, pcm);
+    }
+    if (show_video)
+        render_video(screens, visible);
+    present_video(!show_video);
+    if (send_audio)
+        present_audio(samples);
 }
 void *retro_get_memory_data(unsigned id)
 {

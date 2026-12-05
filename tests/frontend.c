@@ -18,6 +18,7 @@ static unsigned frame, limit, test_mode;
 static size_t sample_count;
 static uint32_t last_video, last_audio;
 static bool updated;
+static bool hide_video;
 static unsigned legacy_opts, modern_opts;
 static uint32_t hash(const void *data, size_t len)
 {
@@ -59,6 +60,11 @@ static bool environment(unsigned cmd, void *data)
     case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
         *(bool *)data = updated;
         updated = false;
+        return true;
+    case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
+        if (!hide_video)
+            return false;
+        *(enum retro_av_enable_flags *)data = RETRO_AV_ENABLE_AUDIO;
         return true;
     case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT:
         return *(enum retro_pixel_format *)data == RETRO_PIXEL_FORMAT_XRGB8888;
@@ -140,6 +146,7 @@ int main(int argc, char **argv)
     bios = argv[2];
     limit = (unsigned)atoi(argv[4]);
     test_mode = (unsigned)atoi(argv[6]);
+    hide_video = getenv("GAMATE_HIDE_VIDEO") != NULL;
     FILE *f = fopen(argv[3], "rb");
     CHECK(f);
     CHECK(!fseek(f, 0, SEEK_END));

@@ -35,6 +35,7 @@ typedef struct {
 void machine_power(machine_t *m);
 void machine_reset(machine_t *m);
 void machine_cart(const uint8_t *data, size_t size, const uint8_t *bios, enum board pcb);
+// Pass NULL for pixels to step a frame without rasterizing the LCD.
 size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm);
 size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *pcm[2]);
 bool machine_cart_size_supported(size_t size);

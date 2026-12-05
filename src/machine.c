@@ -282,7 +282,8 @@ size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm)
 {
     size_t samples = 0;
     for (unsigned line = 0; line < HEIGHT; ++line) {
-        scanline(m, line, pixels + line * WIDTH);
+        if (pixels)
+            scanline(m, line, pixels + line * WIDTH);
         unsigned cycles = line_cycles(m);
         while (cycles--)
             machine_cycle(m, pcm, &samples);
@@ -304,8 +305,10 @@ size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *
     size_t samples[2] = {0, 0};
     cable_connected = true;
     for (unsigned line = 0; line < HEIGHT; ++line) {
-        scanline(&machines[0], line, pixels[0] + line * WIDTH);
-        scanline(&machines[1], line, pixels[1] + line * WIDTH);
+        if (pixels) {
+            scanline(&machines[0], line, pixels[0] + line * WIDTH);
+            scanline(&machines[1], line, pixels[1] + line * WIDTH);
+        }
         unsigned cycles = line_cycles(&machines[0]);
         machines[1].line_phase = machines[0].line_phase;
         while (cycles--) {
