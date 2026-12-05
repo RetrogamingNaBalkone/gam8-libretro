@@ -34,7 +34,7 @@ static uint16_t frame565[PIXELS];
 static int16_t pcm[1600];
 static unsigned ghost;
 static bool valid_history, rgb565, pad[2] = {true, true};
-static char preset[4096];
+static char preset[4096], default_preset[4096];
 
 #ifndef GAM8_TWO_PLAYER
 static bool error_message(const char *message);
@@ -45,13 +45,19 @@ static struct retro_core_option_v2_definition defs[] = {
     {"gamate_palette",
      "Color palette",
      NULL,
-     "Select the four LCD colors. Game reads the cartridge's Pico INI preset.",
+     "Select the four LCD colors. Custom reads the cartridge's Pico INI, then default.ini.",
      NULL,
      NULL,
-     {{"mame", "Original (MAME)"},
+     {{"mame", "MAME (default)"},
       {"pico", "Pico"},
       {"gray", "Grayscale"},
-      {"game", "Game (INI)"},
+       {"gb_dmg", "Game Boy DMG"},
+       {"gb_pocket", "Game Boy Pocket"},
+       {"sgb_1a", "Super Game Boy (1-A)"},
+       {"game_com", "game.com"},
+       {"tv_link", "TV-Link"},
+       {"tv_link_inverted", "TV-Link Inverted"},
+       {"game", "Custom (INI)"},
       {NULL, NULL}},
      "mame"},
     {"gamate_ghost",
@@ -95,7 +101,8 @@ void retro_set_environment(retro_environment_t cb)
         env(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, &opts);
     } else {
         static struct retro_variable vars[] = {
-            {"gamate_palette", "Color palette; mame|pico|gray|game"},
+            {"gamate_palette",
+             "Color palette; mame|pico|gray|gb_dmg|gb_pocket|sgb_1a|game_com|tv_link|tv_link_inverted|game"},
             {"gamate_ghost", "LCD ghosting; off|light|medium|strong"},
             {"gamate_bios", "BIOS (restart); auto|umc|bit"},
             {"gamate_mapper", "Cartridge board (restart); auto|4in1"},
@@ -148,40 +155,37 @@ static const char *option(const char *key, const char *fallback)
     return env(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value ? var.value : fallback;
 }
 
-// Read up to capacity bytes, including one extra byte for oversize detection.
-static size_t read_file(const char *path, void *data, size_t capacity)
+// Read up to capacity bytes. Return -1 if the file could not be opened.
+static int64_t read_file(const char *path, void *data, size_t capacity)
 {
     if (vfs) {
         struct retro_vfs_file_handle *f = vfs->open(path, RETRO_VFS_FILE_ACCESS_READ, 0);
         if (!f)
-            return 0;
+            return -1;
         int64_t n = vfs->read(f, data, capacity);
         vfs->close(f);
-        return n < 0 ? 0 : (size_t)n;
+        return n < 0 ? 0 : n;
     }
     FILE *f = fopen(path, "rb");
     if (!f)
-        return 0;
+        return -1;
     size_t n = fread(data, 1, capacity, f);
     if (ferror(f))
         n = 0;
     fclose(f);
-    return n;
+    return (int64_t)n;
 }
 
-static bool game_palette(uint32_t *out)
+static bool parse_palette(char *p, uint32_t *out)
 {
-    char buf[512];
-    size_t n = preset[0] ? read_file(preset, buf, sizeof(buf)) : 0;
-    if (!n || n == sizeof(buf) || memchr(buf, 0, n))
-        return false;
-    buf[n] = 0;
-    char *p = buf;
     if (strncmp(p, "[palette]", 9))
         return false;
     p += 9;
     for (unsigned i = 0; i < 4; ++i) {
-        p += strspn(p, "\r\n");
+        size_t breaks = strspn(p, "\r\n");
+        if (!breaks)
+            return false;
+        p += breaks;
         if (strncmp(p, "rgb", 3) || p[3] != '0' + (int)i || p[4] != '=')
             return false;
         p += 5;
@@ -193,26 +197,56 @@ static bool game_palette(uint32_t *out)
     return p[strspn(p, "\r\n")] == 0;
 }
 
+static bool read_palette(const char *path, uint32_t *out)
+{
+    char buf[512];
+    int64_t n = path[0] ? read_file(path, buf, sizeof(buf)) : -1;
+    if (n < 0)
+        return false;
+    if (n > 0 && n < (int64_t)sizeof(buf) && !memchr(buf, 0, (size_t)n)) {
+        buf[n] = 0;
+        if (parse_palette(buf, out))
+            return true;
+    }
+    if (logger)
+        logger(RETRO_LOG_WARN, "Invalid or unreadable palette: %s\n", path);
+    return false;
+}
+
 static void options(void)
 {
-    static const uint32_t palettes[][4] = {{0x6ba64a, 0x437a63, 0x255955, 0x12424c},
-                                           {0xccffff, 0xffb266, 0xcc0066, 0x663300},
-                                           {0xffffff, 0xaaaaaa, 0x555555, 0}};
+    static const struct {
+        const char *id;
+        uint32_t rgb[4];
+    } palettes[] = {
+        {"mame", {0x6ba64a, 0x437a63, 0x255955, 0x12424c}},
+        {"pico", {0xccffff, 0xffb266, 0xcc0066, 0x663300}},
+        {"gray", {0xffffff, 0xaaaaaa, 0x555555, 0x000000}},
+        {"gb_dmg", {0x578200, 0x317400, 0x005121, 0x00420c}},
+        {"gb_pocket", {0xa7b19a, 0x86927c, 0x535f49, 0x2a3325}},
+        {"sgb_1a", {0xf8e8c8, 0xd89048, 0xa82820, 0x301850}},
+        {"game_com", {0xa7bf6b, 0x6f8f4f, 0x0f4f2f, 0x000000}},
+        {"tv_link", {0x000000, 0x004855, 0x0091aa, 0xffffff}},
+        {"tv_link_inverted", {0xffffff, 0x0091aa, 0x004855, 0x000000}},
+    };
     const char *choice = option("gamate_palette", "mame");
-    uint32_t next[4];
-    memcpy(next,
-           palettes[!strcmp(choice, "gray")   ? 2
-                    : !strcmp(choice, "pico") ? 1
-                                              : 0],
-           sizeof(next));
-    if (!strcmp(choice, "game") && !game_palette(next)) {
-        memcpy(next, palettes[0], sizeof(next));
-        if (logger)
-            logger(RETRO_LOG_WARN, "Missing or invalid palette: %s\n", preset);
+    const uint32_t *next = palettes[0].rgb;
+    uint32_t custom[4];
+    if (!strcmp(choice, "game")) {
+        if (read_palette(preset, custom) ||
+            (strcmp(preset, default_preset) && read_palette(default_preset, custom)))
+            next = custom;
+    } else {
+        for (size_t i = 0; i < sizeof(palettes) / sizeof(palettes[0]); ++i) {
+            if (!strcmp(choice, palettes[i].id)) {
+                next = palettes[i].rgb;
+                break;
+            }
+        }
     }
-    if (memcmp(colors, next, sizeof(next)))
+    if (memcmp(colors, next, sizeof(colors)))
         valid_history = false;
-    memcpy(colors, next, sizeof(next));
+    memcpy(colors, next, sizeof(colors));
     choice = option("gamate_ghost", "off");
     ghost = !strcmp(choice, "strong")   ? 3
             : !strcmp(choice, "medium") ? 2
@@ -222,6 +256,11 @@ static void options(void)
 
 static void preset_path(const char *system, const char *path)
 {
+    int n = snprintf(default_preset, sizeof(default_preset), "%s/gamate/palettes/default.ini",
+                     system);
+    if (n < 0 || (size_t)n >= sizeof(default_preset))
+        default_preset[0] = 0;
+
     struct retro_game_info_ext *ext = NULL;
     const char *base = path ? path : "";
     for (const char *p = base; *p; ++p)
@@ -238,7 +277,7 @@ static void preset_path(const char *system, const char *path)
     preset[0] = 0;
     if (!len || len > 1024 || strpbrk(base, "/\\") || !strcmp(base, ".."))
         return;
-    int n = snprintf(preset, sizeof(preset), "%s/gamate/palettes/%.*s.ini", system, (int)len, base);
+    n = snprintf(preset, sizeof(preset), "%s/gamate/palettes/%.*s.ini", system, (int)len, base);
     if (n < 0 || (size_t)n >= sizeof(preset))
         preset[0] = 0;
 }
@@ -250,7 +289,7 @@ static bool firmware(const char *system, const char *type, uint32_t expected)
     int n = snprintf(path, sizeof(path), "%s/gamate_bios_%s.bin", system, type);
     if (n < 0 || (size_t)n >= sizeof(path))
         return false;
-    size_t size = read_file(path, bytes, sizeof(bytes));
+    int64_t size = read_file(path, bytes, sizeof(bytes));
     if (size != sizeof(bios) || gamate_crc32(bytes, size) != expected) {
         if (logger)
             logger(RETRO_LOG_WARN, "BIOS %s missing or invalid (expected 4096 bytes, CRC %08x)\n",

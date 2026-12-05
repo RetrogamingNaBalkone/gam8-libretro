@@ -15,6 +15,10 @@ libretro.h retains the libretro project's MIT notice. Platform make rules
 are adapted from libretro/Potator, The Unlicense (see its LICENSE).
 The Pico palette file format and default RGB values are interoperable
 with pico-gamate. No Pico firmware, BIOS or game data is distributed.
+The Game Boy DMG, Game Boy Pocket and Super Game Boy 1-A RGB values are from
+libretro/gambatte-libretro, libgambatte/libretro/gbcpalettes.h.
+The game.com, TV-Link and TV-Link Inverted RGB values are from
+libretro/Potator, common/gpu.c.
 
 libretro API header (third_party/libretro.h)
 

@@ -17,7 +17,7 @@ A standalone software-rendered Bit Corporation Gamate emulator for RetroArch. Th
 
 | Setting | Behaviour |
 |---|---|
-| Color palette | Original (MAME), Pico, grayscale or an individual game's INI. Changes apply while playing. |
+| Color palette | MAME (default), Pico, Grayscale, Game Boy DMG, Game Boy Pocket, Super Game Boy (1-A), game.com, TV-Link, TV-Link Inverted or Custom (INI). Changes apply while playing. |
 | LCD ghosting | Off by default. Light, medium and strong retain 25%, 50% and 75% of the previous displayed pixel respectively. |
 | BIOS | Auto tries UMC, then BIT. An explicit choice requires that revision. Reload the content after changing BIOS. |
 | Cartridge board | Auto detects the original 4-in-1 by checksum. For a patched 128 KiB 4-in-1, select **4-in-1**, save the option for that game and reload the content. Known dumps always use their original board. |
@@ -31,9 +31,15 @@ Use the D-pad, A, B, Start/Pause and Select on RetroPad port 1. Save states requ
 
 See the [link guide](docs/link.md) for game setup, BIOS entry points and the protocols used by the cartridges.
 
-### Pico palette files
+### Custom palette files
 
-Copy the game's Pico preset to `<System/BIOS>/gamate/palettes/<cartridge basename>.ini`, then select **Game (INI)**. For example, `Cube Up (World).bin` uses `Cube Up (World).ini`. The file contains four six-digit RGB values, accepts LF or CRLF and uses the same shade order as pico-gamate.
+Select **Custom (INI)** under **Quick Menu → Core Options → Color palette**. Under RetroArch's **System/BIOS** directory, the core uses the first valid palette in this order.
+
+1. `gamate/palettes/<cartridge basename>.ini`, such as `gamate/palettes/Cube Up (World).ini` for `Cube Up (World).bin`.
+2. `gamate/palettes/default.ini`, which supplies a shared custom palette for games without a valid matching file.
+3. The built-in MAME palette.
+
+Both INI files use the pico-gamate format. Start with `[palette]` and write `rgb0` through `rgb3` in order, one entry per line. Each value is six hexadecimal digits in `RRGGBB` order, with either upper- or lowercase digits. The indices are the four raw LCD shades, with `rgb0` normally the background and `rgb3` the darkest shade. You can reverse the colors for an inverted palette. Save as plain text with LF or CRLF line endings and omit the BOM, comments, spaces around `=` and prefixes such as `#` or `0x`.
 
 ```ini
 [palette]
@@ -42,6 +48,8 @@ rgb1=FFB266
 rgb2=CC0066
 rgb3=663300
 ```
+
+To select a built-in palette for just one game, choose it in **Core Options** and use **Manage Core Options → Save Game Options**. After editing a custom file, switch away from **Custom (INI)** and back, or reload the game.
 
 ## Upgrading from the Gamate core
 

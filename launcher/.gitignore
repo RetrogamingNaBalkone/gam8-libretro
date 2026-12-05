@@ -1,0 +1,5 @@
+/GamateLauncher.settings.xml
+/GamateLauncher.settings.*.tmp
+/bin/
+/obj/
+/*.exe
