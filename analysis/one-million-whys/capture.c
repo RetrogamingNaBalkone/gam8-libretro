@@ -41,6 +41,7 @@ static void instruction(machine_t *m)
         capture(m);
 }
 
+#define GAMATE_TRACE_INSTRUCTION(m) instruction(m)
 #include "machine.c"
 
 static void save_checkpoint(machine_t *checkpoint, const machine_t *m)

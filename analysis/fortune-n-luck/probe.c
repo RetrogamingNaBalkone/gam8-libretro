@@ -25,6 +25,7 @@ static void instruction(machine_t *m)
         m->cpu.A = forced_value;
 }
 
+#define GAMATE_TRACE_INSTRUCTION(m) instruction(m)
 #include "machine.c"
 
 __declspec(dllexport) void boot(const uint8_t *rom_data, const uint8_t *bios_data)

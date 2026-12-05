@@ -19,8 +19,39 @@ static uint16_t set_h(uint16_t base, uint8_t val) { return (base & 255) | ((unsi
 static uint16_t set_l(uint16_t base, uint8_t val) { return (base & 0xff00) | val; }
 static bool page_changing(uint16_t base, int delta) { return ((base + delta) ^ base) & 0xff00; }
 #include "cpu_alu.inc"
-#include "cpu_ops.inc"
 #include "resample.inc"
+
+#ifndef GAMATE_TRACE_CLOCK
+#define GAMATE_TRACE_CLOCK() ((void)0)
+#endif
+#ifdef GAMATE_TRACE_INSTRUCTION
+#define TRACE_MICRO(next) (c->micro = (next))
+#define TRACE_PREFETCH() GAMATE_TRACE_INSTRUCTION(m)
+#else
+#define TRACE_MICRO(next) ((void)0)
+#define TRACE_PREFETCH() ((void)0)
+#endif
+
+#define ACCESS_BEGIN()                                                                             \
+    do {                                                                                           \
+        if (m->countdown)                                                                           \
+            GAMATE_TRACE_CLOCK();                                                                  \
+    } while (0)
+
+#define ACCESS_END(next)                                                                           \
+    do {                                                                                           \
+        if (!--budget) {                                                                           \
+            c->micro = (next);                                                                      \
+            return;                                                                                \
+        }                                                                                          \
+    } while (0)
+
+#include "cpu_ops.inc"
+#undef ACCESS_BEGIN
+#undef ACCESS_END
+#undef TRACE_MICRO
+#undef TRACE_PREFETCH
+
 bool machine_cpu_valid(const cpu_t *c) { return c->micro < CPU_MICRO_COUNT; }
 
 #include "crc_table.inc"
@@ -321,32 +352,48 @@ static GAM8_NOINLINE void machine_event(machine_t *m, int16_t *pcm, size_t *samp
     machine_rebuild_timing(m);
 }
 
-static void machine_cycle(machine_t *m, int16_t *pcm, size_t *samples)
+typedef struct {
+    int16_t *pcm;
+    size_t samples;
+} run_t;
+
+static void cpu_run(machine_t *m, unsigned budget, run_t *out)
 {
-#ifdef GAMATE_TRACE_CLOCK
-    GAMATE_TRACE_CLOCK();
+    while (budget) {
+        unsigned idle = m->countdown - 1u;
+        if (!idle) {
+            // The event tick is traced before IRQ changes, then executes its
+            // single bus access before advancing the sound clocks.
+            GAMATE_TRACE_CLOCK();
+            m->countdown = 0;
+            machine_event_begin(m);
+            cpu_accesses(m, 1, m->irq_line);
+            machine_event(m, out->pcm, &out->samples);
+            --budget;
+        } else {
+#ifdef GAMATE_TRACE_INSTRUCTION
+            // A prefetch probe can snapshot the exact tick before its access.
+            unsigned span = 1;
+#else
+            unsigned span = idle < budget ? idle : budget;
 #endif
-    if (--m->countdown) {
-        cpu_tick(m, m->irq_line);
-    } else {
-        machine_event_begin(m);
-        cpu_tick(m, m->irq_line);
-        machine_event(m, pcm, samples);
+            m->countdown -= span;
+            cpu_accesses(m, span, m->irq_line);
+            budget -= span;
+        }
     }
 }
 
 size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm)
 {
-    size_t samples = 0;
+    run_t output = {pcm, 0};
     for (unsigned line = 0; line < HEIGHT; ++line) {
         if (pixels)
             scanline(m, line, pixels + line * WIDTH);
-        unsigned cycles = line_cycles(m);
-        while (cycles--)
-            machine_cycle(m, pcm, &samples);
+        cpu_run(m, line_cycles(m), &output);
     }
     machine_sync(m);
-    return samples;
+    return output.samples;
 }
 
 static void deliver_byte(machine_t *sender, machine_t *receiver)
@@ -360,7 +407,7 @@ static void deliver_byte(machine_t *sender, machine_t *receiver)
 
 size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *pcm[2])
 {
-    size_t samples[2] = {0, 0};
+    run_t output[2] = {{pcm[0], 0}, {pcm[1], 0}};
     machines[0].cable = machines[1].cable = 1;
     for (unsigned line = 0; line < HEIGHT; ++line) {
         if (pixels) {
@@ -370,8 +417,8 @@ size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *
         unsigned cycles = line_cycles(&machines[0]);
         machines[1].line_phase = machines[0].line_phase;
         while (cycles--) {
-            machine_cycle(&machines[0], pcm[0], &samples[0]);
-            machine_cycle(&machines[1], pcm[1], &samples[1]);
+            cpu_run(&machines[0], 1, &output[0]);
+            cpu_run(&machines[1], 1, &output[1]);
             deliver_byte(&machines[0], &machines[1]);
             deliver_byte(&machines[1], &machines[0]);
         }
@@ -379,5 +426,5 @@ size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *
     machines[0].cable = machines[1].cable = 0;
     machine_sync(&machines[0]);
     machine_sync(&machines[1]);
-    return samples[0];
+    return output[0].samples;
 }

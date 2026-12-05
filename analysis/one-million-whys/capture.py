@@ -21,16 +21,10 @@ DOWN, A, START = 2, 16, 64
 
 def build_probe(work):
     source = ROOT / "src"
-    fetch = "c->IR=read_bus(m,c->PC);"
-    cpu = (source / "cpu_ops.inc").read_text(encoding="utf-8")
-    assert cpu.count(fetch) > 160
-    (work / "cpu_ops.inc").write_text(cpu.replace(fetch, "instruction(m); " + fetch),
-                                      encoding="utf-8")
-    (work / "machine.c").write_bytes((source / "machine.c").read_bytes())
     library = work / "capture.dll"
     env = dict(os.environ, ZIG_LOCAL_CACHE_DIR=str(work / "zig-local"),
                ZIG_GLOBAL_CACHE_DIR=str(work / "zig-global"))
-    subprocess.run(["zig", "cc", "-O2", "-shared", "-I", str(work), "-I", str(source),
+    subprocess.run(["zig", "cc", "-O2", "-shared", "-I", str(source),
                     str(HERE / "capture.c"), str(source / "psg.c"), "-o", str(library)],
                    env=env, check=True)
     return library

@@ -35,13 +35,8 @@ def image_data(digest):
 def compile_probe():
     source = ROOT / "src"
     WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / "machine.c").write_bytes((source / "machine.c").read_bytes())
-    code = (source / "cpu_ops.inc").read_text()
-    fetch = "c->IR=read_bus(m,c->PC);"
-    assert code.count(fetch) > 160
-    (WORK / "cpu_ops.inc").write_text(code.replace(fetch, "instruction(m); " + fetch))
     cache = WORK / "zig-cache"
-    subprocess.run(["zig", "cc", "-O2", "-shared", "-I", str(WORK), "-I", str(source),
+    subprocess.run(["zig", "cc", "-O2", "-shared", "-I", str(source),
                     str(HERE / "probe.c"), str(source / "psg.c"), "-o", str(WORK / "probe.dll")],
                    check=True, env=dict(os.environ, ZIG_LOCAL_CACHE_DIR=str(cache / "local"),
                                         ZIG_GLOBAL_CACHE_DIR=str(cache / "global")))

@@ -1,6 +1,7 @@
 """Translate MAME's NMOS 6502 bus-operation lists to resumable C11.
 
 Usage: python tools/generate_cpu.py path/to/mame/src/devices/cpu/m6502
+Use the upstream MAME commit recorded in docs/revisions.txt.
 Normal builds use the checked-in output and need no generator or network.
 """
 from pathlib import Path
@@ -40,9 +41,11 @@ for line in (upstream/"om6502.lst").read_text().splitlines():
         ops[name].append(line.expandtabs(4))
 dispatch=" ".join(l for l in (upstream/"dm6502.lst").read_text().splitlines() if not l.startswith("#")).split()
 assert len(dispatch)==257
-out=[banner,"// One invocation performs precisely one memory access.",
-     "static void cpu_tick(machine_t *m, bool irq)", "{", "    cpu_t *c=&m->cpu;",
-     "    for (;;) {", "        switch (c->micro) {"]
+out=[banner,"// Execute bus cycles within an interval of constant IRQ level.",
+     "static GAM8_NOINLINE void cpu_accesses(machine_t *m, unsigned budget, bool irq)", "{",
+     "    if (!budget)", "        return;", "    cpu_t *c=&m->cpu;",
+     "    unsigned micro=c->micro;",
+     "    for (;;) {", "        switch (micro) {"]
 entry={}
 number=0
 
@@ -56,12 +59,15 @@ for name in dict.fromkeys(dispatch):
         if "standard_irq_callback" in code: line="            (void)0;"
         if "m_inst_state = -1;" in code: continue
         if "prefetch();" in code:
-            out+=["            c->IR=read_bus(m,c->PC);",f"            c->micro={number}; return;",
+            out+=["            ACCESS_BEGIN();", "            TRACE_PREFETCH();",
+                  "            c->IR=read_bus(m,c->PC);",f"            ACCESS_END({number});",
                   f"        case {number}:","            if (c->nmi_pending || (c->irq_sampled && !(c->P & F_I))) {",
                   "                c->irq_taken=true; c->IR=0;", "            } else ++c->PC;"]
             number+=1
             continue
         access=re.search(r"\b(read(?:_pc|_arg)?(?:_noirq)?|write)\(",code)
+        if access:
+            out.append("            ACCESS_BEGIN();")
         if access and "_noirq" not in code:
             out.append("            c->irq_sampled=irq;")
         line=convert(line)
@@ -71,10 +77,10 @@ for name in dict.fromkeys(dispatch):
         line=line.replace("dec_SP();","c->SP=set_l(c->SP,c->SP-1);").replace("inc_SP();","c->SP=set_l(c->SP,c->SP+1);")
         out.append("        "+line)
         if access:
-            out.extend([f"            c->micro={number}; return;",f"        case {number}:;"])
+            out.extend([f"            ACCESS_END({number});",f"        case {number}:;"])
             number+=1
     out.append("            break;")
-out.extend(["        }","        c->micro=decode[c->IR];","    }","}"])
+out.extend(["        }","        micro=decode[c->IR];","        TRACE_MICRO(micro);","    }","}"])
 table=",\n".join("    "+", ".join(str(entry[x]) for x in dispatch[i:i+16]) for i in range(0,256,16))
 out.insert(1,f"enum {{ CPU_RESET={entry['reset']}, CPU_MICRO_COUNT={number} }};\nstatic const uint16_t decode[256]={{\n{table}\n}};")
 (target/"cpu_ops.inc").write_text("\n".join(out)+"\n",encoding="utf8")

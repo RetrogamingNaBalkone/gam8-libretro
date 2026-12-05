@@ -1,9 +1,11 @@
 /* Redistributable diagnostic BIOS and program are generated here in RAM. */
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 static unsigned traced_cycles;
-#define GAMATE_TRACE_CLOCK() (++traced_cycles)
+static bool raw_cpu_cycle;
+#define GAMATE_TRACE_CLOCK() ((void)(traced_cycles += !raw_cpu_cycle))
 #include "../src/machine.c"
 #define CHECK(x)                                                                                   \
     do {                                                                                           \
@@ -84,7 +86,10 @@ static void reference_cycle(machine_t *m, int16_t *pcm, size_t *samples)
         m->irq_timer = 16384;
         m->irq_width = 10;
     }
-    cpu_tick(m, m->irq_width != 0);
+    // Isolate the same CPU bus cycle from the scheduler for the timing oracle.
+    raw_cpu_cycle = true;
+    cpu_accesses(m, 1, m->irq_width != 0);
+    raw_cpu_cycle = false;
     if (m->irq_width)
         --m->irq_width;
     m->sound_phase += AY_RATE;
@@ -142,11 +147,11 @@ static void check_event_countdown(void)
             if (ticks > TRIAL - elapsed)
                 ticks = TRIAL - elapsed;
             int16_t expected_pcm[PCM], actual_pcm[PCM];
-            size_t expected_samples = 0, actual_samples = 0;
-            for (unsigned i = 0; i < ticks; ++i) {
+            size_t expected_samples = 0;
+            run_t output = {actual_pcm, 0};
+            for (unsigned i = 0; i < ticks; ++i)
                 reference_cycle(&expected, expected_pcm, &expected_samples);
-                machine_cycle(&actual, actual_pcm, &actual_samples);
-            }
+            cpu_run(&actual, ticks, &output);
             if (elapsed == 0) {
                 // Reset after one idle tick while the candidate is still lazy.
                 machine_reset(&expected);
@@ -154,8 +159,8 @@ static void check_event_countdown(void)
             }
             machine_sync(&actual);
             check_canonical_timing(&expected, &actual);
-            CHECK(expected_samples == actual_samples &&
-                  !memcmp(expected_pcm, actual_pcm, actual_samples * 2 * sizeof(*actual_pcm)));
+            CHECK(expected_samples == output.samples &&
+                  !memcmp(expected_pcm, actual_pcm, output.samples * 2 * sizeof(*actual_pcm)));
             elapsed += ticks;
         }
     }
