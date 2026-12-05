@@ -22,13 +22,16 @@ enum { SCREEN_COUNT = 2 };
 enum { SCREEN_COUNT = 1 };
 #endif
 enum { FRAME_WIDTH = WIDTH * SCREEN_COUNT, PIXELS = FRAME_WIDTH * HEIGHT };
+enum { PALETTE_GROUP_WIDTH = 4 };
 static machine_t machines[2];
 #define machine (machines[0])
 static uint8_t second_lcd[WIDTH * HEIGHT];
 static int16_t second_pcm[1600];
 static uint8_t *cart, bios[4096], lcd[WIDTH * HEIGHT];
 static cart_t cartridge;
-static uint32_t history[PIXELS], colors[4], cart_id, bios_id;
+static uint32_t history[PIXELS], palette32[4], cart_id, bios_id;
+static uint16_t palette565[4];
+static uint32_t palette_groups[256][PALETTE_GROUP_WIDTH];
 // Version 1 identified the board from the cartridge CRC and size alone.
 static unsigned state_version = 1;
 static uint16_t frame565[PIXELS];
@@ -215,6 +218,11 @@ static bool read_palette(const char *path, uint32_t *out)
     return false;
 }
 
+static inline uint16_t pack565(uint32_t color)
+{
+    return (uint16_t)(((color >> 8) & 0xf800) | ((color >> 5) & 0x7e0) | ((color >> 3) & 31u));
+}
+
 static void options(void)
 {
     static const struct {
@@ -246,9 +254,15 @@ static void options(void)
             }
         }
     }
-    if (memcmp(colors, next, sizeof(colors)))
+    if (memcmp(palette32, next, sizeof(palette32))) {
         valid_history = false;
-    memcpy(colors, next, sizeof(colors));
+        memcpy(palette32, next, sizeof(palette32));
+        for (size_t i = 0; i < sizeof(palette565) / sizeof(*palette565); ++i)
+            palette565[i] = pack565(next[i]);
+        for (unsigned group = 0; group < 256; ++group)
+            for (unsigned i = 0; i < PALETTE_GROUP_WIDTH; ++i)
+                palette_groups[group][i] = next[(group >> (2 * i)) & 3u];
+    }
     choice = option("gamate_ghost", "off");
     ghost = !strcmp(choice, "strong")   ? 3
             : !strcmp(choice, "medium") ? 2
@@ -438,6 +452,13 @@ static unsigned blend_channel(uint8_t target, uint8_t prev, unsigned weight)
     return mixed == prev ? target : mixed;
 }
 
+static inline uint32_t blend_color(uint32_t target, uint32_t prev, unsigned weight)
+{
+    return (blend_channel(target >> 16, prev >> 16, weight) << 16) |
+           (blend_channel(target >> 8, prev >> 8, weight) << 8) |
+           blend_channel(target, prev, weight);
+}
+
 static uint8_t buttons(unsigned port)
 {
     static const unsigned ids[] = {RETRO_DEVICE_ID_JOYPAD_UP,    RETRO_DEVICE_ID_JOYPAD_DOWN,
@@ -489,6 +510,44 @@ static void present_video(bool repeat)
               FRAME_WIDTH * (rgb565 ? 2 : 4));
 }
 
+static inline unsigned palette_index4(const uint8_t *pixels)
+{
+    return pixels[0] | (pixels[1] << 2) | (pixels[2] << 4) | (pixels[3] << 6);
+}
+
+static void render_line(const uint8_t *source, size_t offset, unsigned weight)
+{
+    uint32_t *xrgb = history + offset;
+    uint16_t *rgb = frame565 + offset;
+    if (weight) {
+        for (unsigned x = 0; x < WIDTH; x += PALETTE_GROUP_WIDTH) {
+            const uint32_t *targets = palette_groups[palette_index4(source + x)];
+            if (memcmp(targets, xrgb + x, sizeof(*palette_groups))) {
+                for (unsigned i = 0; i < PALETTE_GROUP_WIDTH; ++i) {
+                    uint32_t color = targets[i], prev = xrgb[x + i];
+                    if (color != prev) {
+                        color = blend_color(color, prev, weight);
+                        xrgb[x + i] = color;
+                        if (rgb565)
+                            rgb[x + i] = pack565(color);
+                    }
+                }
+            }
+        }
+    } else if (!rgb565) {
+        for (unsigned x = 0; x < WIDTH; x += PALETTE_GROUP_WIDTH)
+            memcpy(xrgb + x, palette_groups[palette_index4(source + x)], sizeof(*palette_groups));
+    } else if (ghost) {
+        for (unsigned x = 0; x < WIDTH; ++x) {
+            xrgb[x] = palette32[source[x]];
+            rgb[x] = palette565[source[x]];
+        }
+    } else {
+        for (unsigned x = 0; x < WIDTH; ++x)
+            rgb[x] = palette565[source[x]];
+    }
+}
+
 static void render_video(uint8_t *screens[2], unsigned visible)
 {
 #ifdef GAMATE_BENCH_VIDEO_BEGIN
@@ -498,21 +557,12 @@ static void render_video(uint8_t *screens[2], unsigned visible)
         valid_history = false;
         reset_history = false;
     }
-    for (size_t i = 0; i < PIXELS; ++i) {
-        size_t row = i / FRAME_WIDTH;
-        size_t column = i % FRAME_WIDTH;
-        uint32_t c = colors[screens[visible + column / WIDTH][row * WIDTH + column % WIDTH]];
-        if (ghost && valid_history && c != history[i]) {
-            uint32_t prev = history[i];
-            c = (blend_channel(c >> 16, prev >> 16, ghost) << 16) |
-                (blend_channel(c >> 8, prev >> 8, ghost) << 8) |
-                blend_channel(c, prev, ghost);
-        }
-        history[i] = c;
-        if (rgb565)
-            frame565[i] = (uint16_t)(((c >> 8) & 0xf800) | ((c >> 5) & 0x7e0) | ((c >> 3) & 31));
-    }
-    valid_history = true;
+    unsigned weight = valid_history ? ghost : 0;
+    for (unsigned row = 0; row < HEIGHT; ++row)
+        for (unsigned screen = 0; screen < SCREEN_COUNT; ++screen)
+            render_line(screens[visible + screen] + row * WIDTH,
+                        row * FRAME_WIDTH + screen * WIDTH, weight);
+    valid_history = ghost || !rgb565;
 #ifdef GAMATE_BENCH_VIDEO_END
     GAMATE_BENCH_VIDEO_END();
 #endif

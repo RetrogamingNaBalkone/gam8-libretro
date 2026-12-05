@@ -285,6 +285,41 @@ static void write_bus(machine_t *m, uint16_t addr, uint8_t data)
         }
 }
 
+#define SPREAD_BIT(byte, pixel) (((uint64_t)(((byte) >> (7 - (pixel))) & 1)) << (8 * (pixel)))
+#define SPREAD(byte)                                                                               \
+    (SPREAD_BIT(byte, 0) | SPREAD_BIT(byte, 1) | SPREAD_BIT(byte, 2) | SPREAD_BIT(byte, 3) |          \
+     SPREAD_BIT(byte, 4) | SPREAD_BIT(byte, 5) | SPREAD_BIT(byte, 6) | SPREAD_BIT(byte, 7))
+#define SPREAD4(b) SPREAD(b), SPREAD((b) + 1), SPREAD((b) + 2), SPREAD((b) + 3)
+#define SPREAD16(b) SPREAD4(b), SPREAD4((b) + 4), SPREAD4((b) + 8), SPREAD4((b) + 12)
+#define SPREAD64(b) SPREAD16(b), SPREAD16((b) + 16), SPREAD16((b) + 32), SPREAD16((b) + 48)
+static const uint64_t spread[256] = {SPREAD64(0), SPREAD64(64), SPREAD64(128), SPREAD64(192)};
+#undef SPREAD64
+#undef SPREAD16
+#undef SPREAD4
+#undef SPREAD
+#undef SPREAD_BIT
+
+static inline void store_pixels8(uint8_t *dst, uint64_t pixels)
+{
+    // The first LCD pixel is in the low byte, regardless of host byte order.
+    dst[0] = (uint8_t)pixels;
+    dst[1] = (uint8_t)(pixels >> 8);
+    dst[2] = (uint8_t)(pixels >> 16);
+    dst[3] = (uint8_t)(pixels >> 24);
+    dst[4] = (uint8_t)(pixels >> 32);
+    dst[5] = (uint8_t)(pixels >> 40);
+    dst[6] = (uint8_t)(pixels >> 48);
+    dst[7] = (uint8_t)(pixels >> 56);
+}
+
+static void store_partial_pixels(uint8_t *dst, uint64_t pixels, unsigned count)
+{
+    for (unsigned i = 0; i < count; ++i) {
+        dst[i] = (uint8_t)pixels;
+        pixels >>= 8;
+    }
+}
+
 static void scanline(const machine_t *m, unsigned line, uint8_t *dst)
 {
     unsigned x = m->scroll_x, y = line;
@@ -304,13 +339,26 @@ static void scanline(const machine_t *m, unsigned line, uint8_t *dst)
         x = 0;
         y = 255 + line - (m->scroll_y & 7u);
     }
-    for (unsigned i = 0; i < WIDTH; ++i, ++x) {
-        unsigned offset = y * 64 + ((x & 255) >> 3) * 2;
-        unsigned shift = 7 - (x & 7);
-        unsigned a = (m->vram[offset] >> shift) & 1;
-        unsigned b = (m->vram[offset + 1] >> shift) & 1;
-        dst[i] = (uint8_t)((m->lcd & 16) ? b + 2 * a : a + 2 * b);
+    unsigned swapped = (m->lcd >> 4) & 1u;
+    const uint8_t *low = m->vram + y * 64 + swapped;
+    const uint8_t *high = m->vram + y * 64 + (swapped ^ 1u);
+    unsigned tile = x >> 3, skip = x & 7u;
+    unsigned remaining = WIDTH;
+    if (skip) {
+        uint64_t pixels = spread[low[tile * 2]] | (spread[high[tile * 2]] << 1);
+        unsigned lead = 8 - skip;
+        store_partial_pixels(dst, pixels >> (8 * skip), lead);
+        dst += lead;
+        remaining -= lead;
+        tile = (tile + 1) & 31u;
     }
+    for (; remaining >= 8; remaining -= 8) {
+        store_pixels8(dst, spread[low[tile * 2]] | (spread[high[tile * 2]] << 1));
+        dst += 8;
+        tile = (tile + 1) & 31u;
+    }
+    if (remaining)
+        store_partial_pixels(dst, spread[low[tile * 2]] | (spread[high[tile * 2]] << 1), remaining);
 }
 
 static unsigned line_cycles(machine_t *m)

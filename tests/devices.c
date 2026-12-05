@@ -80,6 +80,64 @@ static void check_filter_tables(void)
     }
 }
 
+static void reference_scanline(const machine_t *m, unsigned line, uint8_t *dst)
+{
+    unsigned x = m->scroll_x, y = line;
+    if (m->lcd & 128) {
+        memset(dst, 0, WIDTH);
+        return;
+    }
+    if (m->scroll_y < 200) {
+        y = (line + m->scroll_y) % 200;
+        if ((m->lcd & 32) && line < 16) {
+            x = 0;
+            y = 208 + line;
+        }
+    } else if (m->scroll_y & 8) {
+        y = 0;
+    } else if (line <= (m->scroll_y & 7u)) {
+        x = 0;
+        y = 255 + line - (m->scroll_y & 7u);
+    }
+    for (unsigned i = 0; i < WIDTH; ++i, ++x) {
+        unsigned offset = y * 64 + ((x & 255) >> 3) * 2;
+        unsigned shift = 7 - (x & 7);
+        unsigned a = (m->vram[offset] >> shift) & 1;
+        unsigned b = (m->vram[offset + 1] >> shift) & 1;
+        dst[i] = (uint8_t)((m->lcd & 16) ? b + 2 * a : a + 2 * b);
+    }
+}
+
+static void check_scanlines(void)
+{
+    static machine_t fixture;
+    static const uint8_t lcd[] = {0, 16, 32, 48, 64, 128};
+    static const uint8_t scroll_y[] = {0, 10, 199, 200, 207, 208, 255};
+    uint8_t expected[WIDTH], actual[WIDTH + 2];
+    actual[0] = 0x5a;
+    actual[WIDTH + 1] = 0xa5;
+    uint32_t seed = 0xb2c7394du;
+    for (unsigned i = 0; i < sizeof(fixture.vram); ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        fixture.vram[i] = (uint8_t)(seed >> 24);
+    }
+    for (unsigned mode = 0; mode < sizeof(lcd); ++mode) {
+        fixture.lcd = lcd[mode];
+        for (unsigned page = 0; page < sizeof(scroll_y); ++page) {
+            fixture.scroll_y = scroll_y[page];
+            for (unsigned x = 0; x < 256; ++x) {
+                fixture.scroll_x = (uint8_t)x;
+                for (unsigned line = 0; line < HEIGHT; ++line) {
+                    reference_scanline(&fixture, line, expected);
+                    scanline(&fixture, line, actual + 1);
+                    CHECK(!memcmp(expected, actual + 1, WIDTH));
+                    CHECK(actual[0] == 0x5a && actual[WIDTH + 1] == 0xa5);
+                }
+            }
+        }
+    }
+}
+
 static void reference_cycle(machine_t *m, int16_t *pcm, size_t *samples)
 {
     if (!--m->irq_timer) {
@@ -261,6 +319,7 @@ int main(void)
     check_crc32();
     check_resample_scale();
     check_filter_tables();
+    check_scanlines();
     check_event_countdown();
     check_cart_context();
     for (size_t size = 16384; size <= 524288; size *= 2) {
