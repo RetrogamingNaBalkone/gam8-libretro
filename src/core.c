@@ -282,27 +282,50 @@ static void preset_path(const char *system, const char *path)
         preset[0] = 0;
 }
 
-static bool firmware(const char *system, const char *type, uint32_t expected)
+static bool read_firmware(const char *system, const char *filename, uint32_t expected)
 {
     char path[4096];
     uint8_t bytes[4097];
-    int n = snprintf(path, sizeof(path), "%s/gamate_bios_%s.bin", system, type);
+    int n = snprintf(path, sizeof(path), "%s/%s", system, filename);
     if (n < 0 || (size_t)n >= sizeof(path))
         return false;
     int64_t size = read_file(path, bytes, sizeof(bytes));
     if (size != sizeof(bios) || gamate_crc32(bytes, size) != expected) {
-        if (logger)
-            logger(RETRO_LOG_WARN, "BIOS %s missing or invalid (expected 4096 bytes, CRC %08x)\n",
+        if (logger && size >= 0)
+            logger(RETRO_LOG_WARN, "Invalid BIOS %s (expected 4096 bytes, CRC %08x)\n",
                    path, expected);
         return false;
     }
     memcpy(bios, bytes, sizeof(bios));
     bios_id = expected;
     if (logger)
-        logger(RETRO_LOG_INFO, "Loaded %s BIOS (CRC %08x)\n",
-               expected == 0x07090415 ? "UMC" : "BIT", expected);
+        logger(RETRO_LOG_INFO, "Loaded %s BIOS from %s (CRC %08x)\n",
+               expected == 0x07090415 ? "UMC" : "BIT", path, expected);
     return true;
 }
+
+static bool load_firmware(const char *system, const char *mode)
+{
+    static const struct {
+        const char *mode;
+        const char *mame;
+        const char *no_intro;
+        uint32_t crc;
+    } revisions[] = {
+        {"umc", "gamate_bios_umc.bin", "[BIOS] Gamate (World).bin", 0x07090415},
+        {"bit", "gamate_bios_bit.bin", "[BIOS] Gamate (World) (Rev 1).bin", 0x03a5f3a7},
+    };
+    bool automatic = strcmp(mode, "umc") && strcmp(mode, "bit");
+    for (size_t i = 0; i < sizeof(revisions) / sizeof(revisions[0]); ++i) {
+        if (!automatic && strcmp(mode, revisions[i].mode))
+            continue;
+        if (read_firmware(system, revisions[i].mame, revisions[i].crc) ||
+            read_firmware(system, revisions[i].no_intro, revisions[i].crc))
+            return true;
+    }
+    return false;
+}
+
 static bool error_message(const char *message)
 {
     struct retro_message msg = {message, 300};
@@ -337,11 +360,9 @@ bool retro_load_game(const struct retro_game_info *game)
         return error_message("Unsupported Gamate ROM size. Expected 16, 32, 64, 128, 256 or 512 KiB.");
     if (!env(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system) || !system)
         return error_message("Set the frontend system directory for the Gamate BIOS.");
-    const char *mode = option("gamate_bios", "auto");
-    if ((!strcmp(mode, "bit") || !firmware(system, "umc", 0x07090415)) &&
-        (!strcmp(mode, "umc") || !firmware(system, "bit", 0x03a5f3a7)))
-        return error_message("Install the selected gamate_bios_umc.bin or gamate_bios_bit.bin in "
-                             "the system directory.");
+    if (!load_firmware(system, option("gamate_bios", "auto")))
+        return error_message("Place a valid BIOS for the selected revision in the System/BIOS "
+                             "directory. Both No-Intro and MAME .bin names are supported.");
     enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
     rgb565 = !env(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &fmt);
     if (rgb565) {

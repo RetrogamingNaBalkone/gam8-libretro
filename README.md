@@ -5,13 +5,13 @@ A standalone software-rendered Bit Corporation Gamate emulator for RetroArch. Th
 ## Start a game
 
 1. Choose the release folder for your RetroArch platform and architecture. Copy its contents into the RetroArch folder, merging `cores/`, `info/` and `licenses/`. If your installation uses different paths, check **Settings → Directory** for the Cores and Core Info locations. For a protected cores directory, use **Load Core → Install or Restore a Core** to install the library.
-2. Extract at least one of the following 4096-byte BIOS files into RetroArch's **System/BIOS** directory. Rename the extracted file as shown.
+2. Extract at least one of the following 4096-byte BIOS files into RetroArch's **System/BIOS** directory. Gam8 and Gam82P accept either filename listed for each revision.
 3. Select **Load Core → Bit Corporation - Gamate (Gam8)**, then **Load Content** and select a cartridge `.bin` or its single-game ZIP. RetroArch handles archive extraction. Supported ROM sizes are 16, 32, 64, 128, 256 and 512 KiB.
 
-| BIOS | No-Intro name | Filename in System/BIOS | SHA-1 |
+| BIOS | No-Intro filename | MAME filename | SHA-1 |
 |---|---|---|---|
-| UMC | [BIOS] Gamate (World) | `gamate_bios_umc.bin` | `ea449dc607601f9a68d855ad6ab53800d2e99297` |
-| BIT | [BIOS] Gamate (World) (Rev 1) | `gamate_bios_bit.bin` | `4e9dfbfe916ca485530ef4221593ab68738e2217` |
+| UMC | `[BIOS] Gamate (World).bin` | `gamate_bios_umc.bin` | `ea449dc607601f9a68d855ad6ab53800d2e99297` |
+| BIT | `[BIOS] Gamate (World) (Rev 1).bin` | `gamate_bios_bit.bin` | `4e9dfbfe916ca485530ef4221593ab68738e2217` |
 
 **Quick Menu → Core Options** provides the following settings:
 
