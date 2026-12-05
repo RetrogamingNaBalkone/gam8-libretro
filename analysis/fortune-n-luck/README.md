@@ -1,93 +1,93 @@
-# Fortune ’n Luck — правила игры
+# Fortune ’n Luck — Game Rules
 
-[English version](README.en.md)
+[Русская версия](README.ru.md)
 
-**Fortune ’n Luck** (Gamate, Bit Corporation, C1-047) — настольная игра для двух персонажей. Вы путешествуете по круговому маршруту, покупаете участки, строите дома и гостиницы, берёте плату с соперника и разыгрываете события. Партия заканчивается, когда один игрок не может оплатить счёт после продажи имущества или теряет все HP в бою. Оставшийся игрок побеждает.
+**Fortune ’n Luck** (Gamate, Bit Corporation, C1-047) is a board game for two characters. You travel around a fixed route, buy property, build houses and hotels, collect rent from your opponent, and play event cards. The game ends when one player cannot cover a bill after selling property or runs out of HP in a fight. The other player wins.
 
-## Как начать
+## Getting started
 
-1. Выберите **ENGLISH** или **CHINESE** крестовиной и нажмите **Start**.
-2. Выберите **1 PLAYER** для игры с компьютером или **2 PLAYER** для игры по кабелю между двумя Gamate. Подтвердите **Start**.
-3. Крестовиной выберите **Van** или **Larla**, затем нажмите **Start**. Второму игроку достаётся другой персонаж.
-4. Выберите общий стартовый капитал — $3 000, $5 000, $10 000 или $15 000 на каждого. Нажмите **Start**. У обоих по 200 HP. Оба начинают на станции, первый ход у игрока, который запускал партию.
+1. Use the D-pad to select **ENGLISH** or **CHINESE**, then press **Start**.
+2. Select **1 PLAYER** to play against the computer or **2 PLAYER** to link two Gamate consoles. Press **Start** to confirm.
+3. Use the D-pad to choose **Van** or **Larla**, then press **Start**. The second player gets the other character.
+4. Choose $3,000, $5,000, $10,000, or $15,000 in starting cash per player, then press **Start**. Both players begin at the station with 200 HP. The player who started the game goes first.
 
-Для игры по кабелю выберите язык и **2 PLAYER** на обеих консолях. Запустите режим кнопкой **Start** на первой консоли. Выбор персонажа и стартовой суммы на ней отображается на обеих. Дальше каждый использует свой контроллер в свой ход. В Gam82P это два порта ввода. Проверены первые ходы обоих игроков с BIOS UMC и BIT Rev 1. [Подключение в Gam82P](../../docs/link.md)
+For link play, choose a language and select **2 PLAYER** on both consoles. Press **Start** on the first console to begin. The character and starting cash selected on that console appear on both screens. Each player then uses their own controller on their turn. In Gam82P, these are the two input ports. Both players’ first turns were verified with the UMC and BIT Rev 1 BIOS revisions. [Gam82P link setup](../../docs/link.md)
 
-## Как ходить
+## Taking a turn
 
-На экране рулетки слева показан текущий персонаж, справа — место, откуда он отправляется. Нажмите **A** или **B**, чтобы запустить рулетку. Дождитесь, пока указатель разгонится, и нажмите **A** или **B** ещё раз, чтобы остановить его. Слишком раннее второе нажатие игра пропустит. После замедления выпадет от 1 до 6 шагов. Числа 1–4 занимают по три сектора, числа 5–6 — по два. Фишка движется автоматически. После остановки на карте нажмите **A** или **B**, чтобы открыть клетку. В одиночной игре компьютер сам проходит эти этапы своего хода.
+The roulette screen shows the current character on the left and their current location on the right. Press **A** or **B** to spin the wheel. Wait for the marker to speed up, then press **A** or **B** again to stop it. The game ignores a second press made too early. The marker slows down and lands on a number from 1 to 6. Numbers 1–4 each occupy three sectors, while 5 and 6 each occupy two. Your piece moves automatically. Once it stops on the map, press **A** or **B** to open the space’s menu. In single-player mode the computer handles these steps on its own turn.
 
-В меню клетки крестовина переводит мигающий курсор между значками. **A** и **B** подтверждают выбор.
+Use the D-pad to move the blinking cursor between icons. Press **A** or **B** to confirm.
 
-| Значок | Действие |
+| Icon | Action |
 |---|---|
-| Человечек у выхода, слева вверху | Закончить ход. |
-| Мешок, справа вверху | Купить участок или постройку на обычной клетке. В супермаркете открывает выбор товара. |
-| Ботинок, слева внизу | Посмотреть HP, деньги, недвижимость и запасы текущего персонажа. **A** или **B** возвращает к клетке. |
-| Вопросительный знак, справа внизу | Разыграть карточку на клетке события. На обычном участке и станции эта кнопка не выполняет действие. |
+| Person at a doorway, top left | End your turn. |
+| Money bag, top right | Buy land or build on an ordinary property space. At a supermarket, open the item menu. |
+| Shoe, bottom left | View the current character’s HP, cash, property, and supplies. Press **A** or **B** to return. |
+| Question mark, bottom right | Play a card on an event space. This icon has no effect on ordinary properties or at the station. |
 
-Маршрут состоит из **40 клеток**. Среди них стартовая станция, **23 участка**, **5 клеток боя**, **3 супермаркета** и **8 клеток события**. Клетки идут в фиксированном порядке. Например, первые шесть шагов от станции ведут через Тайвань, Филиппины, Австралию, бой, Бангладеш и Индию. Точное попадание на станцию даёт остановку без выплаты. Если после станции остаётся хотя бы один шаг, игрок № 1 получает **$2 000**, игрок № 2 — **$2 100**. [Весь маршрут и цены](route.tsv)
+The **40-space** route includes the starting station, **23 properties**, **5 fight spaces**, **3 supermarkets**, and **8 event spaces**. The order is fixed. The first six steps from the station take you through Taiwan, the Philippines, Australia, a fight space, Bangladesh, and India. Landing exactly on the station pays nothing. If at least one step remains after reaching the station, player 1 collects **$2,000** and player 2 collects **$2,100**. [Full route and prices](route.tsv)
 
-## Недвижимость
+## Property
 
-- На свободном участке выберите мешок, а затем подтвердите покупку мигающего документа. Игра спишет цену земли и закончит ход.
-- На своём участке можно купить **один дом за посещение**. После третьего дома следующее строительство превращает три дома в гостиницу. За гостиницу нужно заплатить ещё раз. Одна гостиница завершает застройку участка.
-- Дом и гостиница стоят по **40%** цены участка. Например, Австралия стоит $1 400, а дом и превращение трёх домов в гостиницу стоят по $560.
-- На чужом участке игра автоматически переводит деньги владельцу. Земля даёт **20%** своей цены, каждый из максимум трёх домов добавляет по **10%**, гостиница вместо домов добавляет **40%**. Итого уровни аренды — **20%, 30%, 40%, 50%, 60%**. Для Австралии это $280, $420, $560, $700 и $840 соответственно. Пока хозяин сидит в тюрьме, игра пропускает списание аренды.
+- On an unowned property, select the money bag and confirm the blinking deed. The game deducts the price of the land and ends your turn.
+- On a property you own, you can buy **one house per visit**. Once you have three houses, the next paid upgrade replaces all three with a hotel. A hotel is the final upgrade.
+- A house and a hotel upgrade each cost **40%** of the land price. Australia costs $1,400, so each house and the hotel upgrade cost $560.
+- When you land on your opponent’s property, the game automatically transfers rent to the owner. The land contributes **20%** of its price. Each of up to three houses adds **10%**, or a hotel adds **40%** in place of the houses. The five rent levels are **20%, 30%, 40%, 50%, and 60%**. In Australia that means $280, $420, $560, $700, and $840. The game skips rent while the owner is in jail.
 
-### Если денег не хватает
+### When you cannot pay
 
-Игра открывает меню продажи имущества. Значок выхода перелистывает подходящие участки, мешок открывает условия продажи. Клетка, на которой возник расход, исключается из списка. Внизу слева — цена для соперника, справа — цена банка.
+The game opens the property sale menu. Use the exit icon to cycle through eligible properties and the money bag to view the sale options. The space where you incurred the expense is excluded. The offer to your opponent is at the bottom left, and the bank’s offer is at the bottom right.
 
-- У банка цена фиксирована. За голую землю он платит **50%** исходной цены. Каждый дом добавляет **20%** цены земли, гостиница добавляет **80%**.
-- При продаже сопернику можно изменить цену на **$100** за шаг. Если у соперника хватает денег, игра переводит участок вместе с постройками и списывает с него указанную сумму.
-- После продажи игра повторяет попытку оплатить первоначальный расход. Если денег по-прежнему мало, она снова предлагает продать имущество. Когда подходящих участков больше нет, игрок проигрывает.
+- The bank pays a fixed **50%** of the original price for undeveloped land. Each house adds **20%** of the land price, and a hotel adds **80%**.
+- You can change the asking price for your opponent in **$100** increments. If they can afford it, the game transfers the property and its buildings to them and deducts that amount from their cash.
+- After a sale, the game tries to collect the original payment again. If you still cannot pay, it offers to sell more property. You lose when no eligible properties remain.
 
-## Супермаркет и бой
+## Supermarkets and fights
 
-В **SUPER MARKET** выберите мешок, затем нужный товар слева направо.
+At a **SUPER MARKET**, select the money bag and choose an item. The items appear in this order from left to right.
 
-| Товар | Цена | Покупка |
+| Item | Price | What you get |
 |---|---:|---|
-| Пистолет | $500 | 6 выстрелов |
-| Кинжал | $200 | 4 применения |
-| Документ об освобождении | $800 | 1 автоматическое освобождение при аресте |
+| Pistol | $500 | 6 shots |
+| Dagger | $200 | 4 uses |
+| Prison-release document | $800 | 1 automatic release upon arrest |
 
-На клетке боя по умолчанию выбран значок ухода слева внизу. Выход бесплатный, сохраняет HP и завершает ход. Для атаки выберите действие и подтвердите **A** или **B**. После обмена ударами выбор откроется снова. Уйти можно и после одного или нескольких ударов.
+On a fight space, the retreat icon at the bottom left is selected by default. Retreating is free, preserves your HP, and ends your turn. To attack, select an action and press **A** or **B**. The menu reopens after both sides strike. You can retreat after attacking.
 
-| Действие | Где | Урон противнику | Ответный урон по игроку |
+| Action | Position | Damage to enemy | HP lost to counterattack |
 |---|---|---:|---:|
-| Кинжал | Вверху слева | 2 | 3 HP |
-| Пистолет | Вверху справа | 4 | 2 HP |
-| Кулак | Внизу справа | 1 | 5 HP |
+| Dagger | Top left | 2 | 3 |
+| Pistol | Top right | 4 | 2 |
+| Fists | Bottom right | 1 | 5 |
 
-Кинжал или пистолет расходует одну единицу запаса за удар. Если запас пуст, игра возвращает к выбору. У противников 5, 7, 7, 9 и 6 единиц здоровья, они появляются по циклу. Победа приносит **$800**. Побеждённый враг уже не отвечает на последний удар. Игра проверяет ровно **0 HP**. Из-за ошибки картриджа урон сверх остатка может обернуть 8-битный счётчик. В проверке кулак с ответом −5 при 4 HP оставил 255 HP.
+Each dagger or pistol attack uses one unit of stock. If you have none left, the game returns you to the menu. Enemies appear in a cycle with 5, 7, 7, 9, and 6 HP. Winning a fight earns **$800**. A defeated enemy skips its final counterattack. The game checks for exactly **0 HP**. A cartridge bug can wrap the 8-bit counter when the damage exceeds your remaining HP. In one test, taking 5 damage from a counterattack with 4 HP remaining left the player with 255 HP.
 
-## Карточки событий
+## Event cards
 
-Попав на клетку с большим **?**, выберите маленький **?** в меню, чтобы разыграть карточку. Если закончить ход через выход, эффект не применяется. Карточку игра выбирает при открытии экрана, поэтому само событие можно пропустить. После денежного эффекта или мини-сценки может понадобиться ещё раз нажать **A** или **B**. В режиме **ARRESTED** документ об освобождении расходуется автоматически. Без него тюремный режим пропускает три следующих хода арестованного, и соперник получает четыре хода подряд.
+When you land on a space with a large **?**, choose the small **?** in the menu to play the card. The game chooses a card when it opens the screen. You can skip the effect by selecting the exit icon to end your turn. You may need to press **A** or **B** again after a cash adjustment or a short scene. **ARRESTED** automatically uses a prison-release document if you have one. Otherwise, you miss your next three turns and your opponent takes four turns in a row.
 
-| Надпись в игре | Эффект |
+| On-screen text | Effect |
 |---|---|
 | TROOP COMFORTING | −$300 |
 | DRUNK | −$500 |
-| PRISON-RELEASE DOCUMENT | +1 документ |
+| PRISON-RELEASE DOCUMENT | +1 document |
 | STUDY HARD | +$300 |
 | ATHLETIC CHAMPION | +$300 |
 | SMALL BUSINESS | +$500 |
 | SPEEDING | −$500 |
 | OPERATE FARM | +$300 |
 | PAGEANT WINNER | +$500 |
-| ARRESTED | Тюрьма или расход одного документа |
+| ARRESTED | Go to jail or use one document |
 | SCHOLARSHIP | +$800 |
 | BURGLARY | −$800 |
 | HAPPY BIRTHDAY | +$200 |
 | HOSPITALZED | −$500 |
 | MEND HOUSE | −$500 |
-| BANK INTEREST | +$300 независимо от остатка |
+| BANK INTEREST | +$300 regardless of your balance |
 
-## Конец партии
+## Ending the game
 
-Победитель видит **CONGRATULATION / YOU ARE A / BILLIONAIRE**, проигравший — **TRY AGAIN MATE**. В проверочном сценарии с банкротством соперника игра показала **BILLIONAIRE** при $3 000 на счету победителя. **Start**, **A** или **B** возвращает к началу.
+The winner sees **CONGRATULATION / YOU ARE A / BILLIONAIRE**. The loser sees **TRY AGAIN MATE**. In a test where the opponent went bankrupt, the game showed **BILLIONAIRE** when the winner had $3,000. Press **Start**, **A**, or **B** to return to the beginning.
 
-[Адреса в ROM, проверки и файлы разбора](EVIDENCE.md) · [Номер картриджа и контрольная сумма в списке MAME](https://sources.debian.org/src/mame/0.251%2Bdfsg.1-1/hash/gamate.xml) · [Фото коробки, инструкции и картриджа у коллекционера](https://fuji.12bit.club/gamate/games/)
+[ROM addresses, verification, and analysis files (Russian)](EVIDENCE.ru.md) · [Cartridge serial and checksum in MAME’s software list](https://sources.debian.org/src/mame/0.251%2Bdfsg.1-1/hash/gamate.xml) · [Collector’s photos of the box, manual, and cartridge](https://fuji.12bit.club/gamate/games/)

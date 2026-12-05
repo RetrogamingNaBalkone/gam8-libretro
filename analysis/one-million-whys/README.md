@@ -1,46 +1,46 @@
-# One Million Whys — карта и вопросы
+# One Million Whys — map and questions
 
-В сюжетной игре **81 игровой экран и отдельная финальная сцена**. Пил начинает у большого дерева на экране `26` и ищет Алису. Бонусный режим запускает встроенную версию **Pharaoh Revenger** с титулом «古墓の謎». В ней **4 этапа, 51 экранная секция**. Анализ относится к образу K1-001 размером 512 КиБ с SHA-1 `beae4f3365031f4e8ae192a5e6d27a28979ef84b`. [Каталог MAME](https://raw.githubusercontent.com/mamedev/mame/master/hash/gamate.xml)
+The story game has **81 game screens plus a separate final scene**. Peel starts by the big tree on screen `26` and searches for Alice. Bonus mode launches a built-in version of **Pharaoh Revenger** with the title «古墓の謎». It has **4 stages and 51 screen sections**. The analysis covers the 512 KiB K1-001 image with SHA-1 `beae4f3365031f4e8ae192a5e6d27a28979ef84b`. [MAME software list](https://raw.githubusercontent.com/mamedev/mame/master/hash/gamate.xml)
 
-## Карта кампании
+## Campaign map
 
-[Карта с переходами](map.png) · [Атлас 82 сцен](atlas.png) · [Таблица выходов](connections.md)
+[Map with transitions](map.png) · [Atlas of 82 scenes](atlas.png) · [Exit table](connections.md)
 
-Карта состоит из отдельных экранов. Вокруг стартовой поляны расположены лесные развилки, берег, поля и дома. От основного маршрута отходят подводная ветка от пруда, спуск под землю, тропа над обрывом и путь к последней комнате. Номера на карте шестнадцатеричные. Расстановка условная, а направления выходов взяты из ROM.
+The map is made of separate screens. The starting clearing is surrounded by forest forks, a shore, fields and houses. Branches leave the main route: an underwater branch from the pond, a descent underground, a cliff-top path and the way to the last room. Screen numbers on the map are hexadecimal. The layout is schematic; exit directions come from the ROM.
 
-- Четыре направления образуют 211 направленных связей. Если пройти по ним от `26` на уровне графа, получится 69 экранов.
-- Ещё семь связей занимают пятый слот выхода. С ними граф охватывает все 81 ID. Например, `0F → 10` ведёт от пруда в подводную ветку, а `32 → 33` — в спуск с верёвкой.
-- Код событий содержит три копии таблицы случайного переноса по 16 адресатам. Список целей по порядку индекса: `1C 25 3C 26 1F 3E 16 17 18 43 23 35 1E 00 2F 03`. Адреса таблиц — банк 19 `$D41E`, банк 21 `$DA55` и банк 23 `$D0CC`. Эти переносы идут поверх графа выходов.
-- Обработчик `4E` может вернуть `$FD`, после чего диспетчер запускает финал. Финальная сцена `51` открывается отдельным кодом, вне таблицы выходов.
+- The four directions form 211 directed links. Walking them from `26` at the graph level reaches 69 screens.
+- Seven more links use the fifth exit slot. With them the graph covers all 81 IDs. For example, `0F → 10` leads from the pond into the underwater branch, and `32 → 33` into the rope descent.
+- The event code holds three copies of a random-warp table with 16 destinations each. Targets in index order: `1C 25 3C 26 1F 3E 16 17 18 43 23 35 1E 00 2F 03`. The tables are at bank 19 `$D41E`, bank 21 `$DA55` and bank 23 `$D0CC`. These warps act on top of the exit graph.
+- The `4E` handler can return `$FD`, after which the dispatcher starts the ending. The final scene `51` is opened by separate code, outside the exit table.
 
-Диспетчер читает текущий ID из RAM `$0259`. При новой игре в него записывается `$26` по адресу `$647F`. В банке 0 таблица начинается с `$7493`, содержит 81 запись по 26 байт и заканчивается перед кодом обработки перехода `$7CCD`. Первые пять байтов каждой записи задают выходы вверх, вниз, влево, вправо и особый выход. `$FF` означает отсутствие выхода. Для кадров использован штатный загрузчик фона `$8F80` с подстановкой ID в инструментированной копии эмулятора.
+The dispatcher reads the current ID from RAM `$0259`. A new game writes `$26` there at `$647F`. In bank 0 the table starts at `$7493`, holds 81 records of 26 bytes and ends before the transition-handling code at `$7CCD`. The first five bytes of each record are the up, down, left, right and special exits. `$FF` means no exit. Frames were captured with the game's own background loader at `$8F80`, with the ID substituted in an instrumented copy of the emulator.
 
-## Вопросы
+## Questions
 
-| Режим | Записи в ROM | Различные формулировки |
+| Mode | ROM records | Distinct wordings |
 | --- | ---: | ---: |
-| English | 141 | 134 текста |
-| Chinese | 200 в таблицах | 184 последовательности глифов |
+| English | 141 | 134 texts |
+| Chinese | 200 in tables | 184 glyph sequences |
 
-В английских банках 24–27 лежат соответственно 33, 38, 39 и 31 запись. Семь формулировок дублируются между банками. В указателях экранов есть 124 записи с 122 различными текстами. Ещё 17 записей лежат в банках вне этих списков. Диспетчер английского банка и индекса вопроса расположен в банке 0 по адресу `$6D08`.
+English banks 24–27 hold 33, 38, 39 and 31 records respectively. Seven wordings are duplicated across banks. The screen pointers reference 124 records with 122 distinct texts. Another 17 records sit in banks outside these lists. The dispatcher for the English bank and question index is in bank 0 at `$6D08`.
 
-Китайский режим использует каталог по адресу `$A00F` банка 9. Это 46 списков с 200 записями. С учётом повторного использования списков в каталоге 340 пар «экран и индекс вопроса». Глифы восстанавливаются по словарю строк конкретного экрана в банках 5 и 14. При сравнении последовательностей глифов из подсчёта убраны переносы строк и пустые клетки.
+Chinese mode uses a catalog at `$A00F` in bank 9: 46 lists with 200 records. Counting list reuse, the catalog has 340 screen and question-index pairs. Glyphs are recovered from the per-screen string dictionary in banks 5 and 14. Line breaks and empty cells are ignored when comparing glyph sequences.
 
-Режимы содержат и совпадающие по смыслу, и разные вопросы. Например, при подстановке одного и того же индекса 0 на экране `0F` китайский режим спрашивает, какой частью лотоса является его съедобное корневище, а английский — боится ли затопления рис. Поэтому 134 и 184 характеризуют два отдельных режима и не образуют общий счёт уникальных тем. Подсчёт охватывает данные ROM. Число вопросов, которые игрок реально увидит, зависит от сцены, маршрута и внутриигрового выбора индекса.
+The two modes contain both equivalent and different questions. For example, with the same index 0 on screen `0F`, Chinese mode asks which part of the lotus its edible rootstock is, while English mode asks whether rice is afraid of flooding. So 134 and 184 describe two separate modes and do not add up to a shared count of unique topics. The counts cover ROM data. How many questions a player actually sees depends on the scene, the route and the game's choice of index.
 
-## Bonus Game и Pharaoh Revenger
+## Bonus Game and Pharaoh Revenger
 
-[Титульный экран встроенной версии](bonus-title.png) · [Атлас всех секций бонуса](bonus-atlas.png)
+[Title screen of the built-in version](bonus-title.png) · [Atlas of all bonus sections](bonus-atlas.png)
 
-Встроенная программа занимает последние два банка K1-001 и имеет SHA-1 `a7ebc2a575f408f8b335efd7c1b29d00e5638a13`. У отдельного Pharaoh Revenger C1-012 SHA-1 `a1b2846613341fe7d92e4ceb40e5525fce5c1cdd`. Совпадение установлено по данным уровней. В обеих версиях совпали **51 из 51 декодированных фонов** в соответствующих позициях. У 50 секций совпадают и сами адреса схем. У последней адрес изменился с `$C366` на `$C383`, а распакованный фон совпал. Титульная графика и часть кода различаются.
+The built-in program occupies the last two banks of K1-001 and has SHA-1 `a7ebc2a575f408f8b335efd7c1b29d00e5638a13`. The standalone Pharaoh Revenger C1-012 has SHA-1 `a1b2846613341fe7d92e4ceb40e5525fce5c1cdd`. The match was established from level data: **51 of 51 decoded backgrounds** match at the corresponding positions in both versions. For 50 sections the layout addresses are identical too. The last one moved from `$C366` to `$C383`, but its unpacked background matches. The title graphics and part of the code differ.
 
-Четыре этапа начинаются с секций `00`, `10`, `1E` и `2B`. В них по 16, 14, 13 и 8 секций. Таблицу схем читает обработчик `$B35C` из `$6171`, а границы этапов проверяет код начиная с `$B2D7`.
+The four stages start at sections `00`, `10`, `1E` and `2B` and have 16, 14, 13 and 8 sections. The layout table is read by the handler at `$B35C` from `$6171`, and stage bounds are checked by code starting at `$B2D7`.
 
-Обычное меню запрашивает пароль для Bonus Game. Для проверки я принудительно выбрал бонусную ветку после возврата из меню и разрешил переключение нижнего банка в диагностическом экземпляре эмулятора. После этого подтвердил титул и первый этап, затем снял все секции через штатный загрузчик платформера с подстановкой индекса. Вход по паролю и прохождение бонуса целиком не проверялись.
+The normal menu asks for a password to enter Bonus Game. For verification I forced the bonus branch after returning from the menu and allowed lower-bank switching in a diagnostic emulator instance. I then confirmed the title and the first stage, and captured all sections through the platformer's own loader with the index substituted. Entry by password and a full playthrough of the bonus were not tested.
 
-## Воспроизведение
+## Reproduction
 
-Скрипты принимают локальные образы. Для статической проверки достаточно Python 3.10 или новее. Для кадров нужны UMC BIOS, Zig и Pillow.
+The scripts take local images. Static checks need only Python 3.10 or newer. Frames also need the UMC BIOS, Zig and Pillow.
 
 ```powershell
 py -3 -B decode.py "One Million Whys (World).zip" --pharaoh "Pharaoh Revenger (World).zip" --connections connections.md

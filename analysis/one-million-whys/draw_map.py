@@ -80,10 +80,10 @@ def draw_map(rows, atlas, output):
     plot = Image.new("RGB", (1530, 2145), PAPER)
     draw = ImageDraw.Draw(plot)
     draw.text((40, 30), "One Million Whys", fill=INK, font=font(46, True))
-    draw.text((42, 94), "Карта кампании  ·  81 игровой экран  ·  точка старта 26",
+    draw.text((42, 94), "Campaign map  ·  81 game screens  ·  start at 26",
               fill=LINE, font=font(25))
-    draw.text((42, 1223), "Ответвления, интерьеры и финал", fill=INK, font=font(27, True))
-    draw.text((42, 1260), "Координаты условные. Направление выхода указано рядом с номерами переходов.",
+    draw.text((42, 1223), "Branches, interiors and the finale", fill=INK, font=font(27, True))
+    draw.text((42, 1260), "Positions are schematic. Exit directions are shown next to the link numbers.",
               fill=LINE, font=font(19))
 
     badges = defaultdict(list)
@@ -126,9 +126,9 @@ def draw_map(rows, atlas, output):
         draw.rectangle((x, y, x + CARD_W, y + CARD_H), outline=accent)
         label = f"{room:02X}"
         if room == START:
-            label += "  СТАРТ"
+            label += "  START"
         elif room == 0x51:
-            label += "  ФИНАЛ"
+            label += "  FINAL"
         draw.text((x + 5, y), label, fill="white", font=font(14, True))
         for index, (tag, special) in enumerate(badges[room]):
             width = 21
@@ -139,8 +139,8 @@ def draw_map(rows, atlas, output):
                       anchor="mt", font=font(12, True))
 
     y = 1790
-    draw.text((42, y), "Переходы по номерным меткам", fill=INK, font=font(26, True))
-    draw.text((42, y + 39), "Стрелка — направление выхода.   * — особый выход.   Линия без стрелки — проход в обе стороны.",
+    draw.text((42, y), "Links by numbered tag", fill=INK, font=font(26, True))
+    draw.text((42, y + 39), "Arrow: exit direction.   *: special exit.   Line without an arrow: two-way passage.",
               fill=LINE, font=font(19))
     for i, entries in enumerate(remote):
         x = 43 + 295 * (i % 5)
@@ -153,7 +153,7 @@ def draw_map(rows, atlas, output):
         draw.text((x + 32, y - 1), tags, fill=INK, font=font(18))
     foot = 1881 + 34 * ((len(remote) + 4) // 5)
     assert foot + 60 < plot.height
-    draw.text((43, foot), "Случайные переносы по сценарию перечислены отдельно. Кадры показаны без героя и диалогов.",
+    draw.text((43, foot), "Scripted random warps are listed separately. Frames are shown without the hero or dialogue.",
               fill=LINE, font=font(18))
     plot.crop((0, 0, plot.width, foot + 57)).save(output, optimize=True)
 

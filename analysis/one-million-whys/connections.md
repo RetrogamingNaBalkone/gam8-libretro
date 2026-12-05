@@ -1,8 +1,8 @@
-# Переходы между экранами
+# Screen transitions
 
-Направление отсчитывается от исходного экрана. Последний столбец содержит пятый выход из записи комнаты. Отдельно в коде есть переносы по сценарию и переход из `4E` в финальную сцену `51`.
+Directions are relative to the source screen. The last column holds the fifth exit from the room record. Scripted warps and the jump from `4E` to the final scene `51` are handled separately in code.
 
-| Экран | ↑ | ↓ | ← | → | Особый выход |
+| Screen | ↑ | ↓ | ← | → | Special exit |
 | --- | --- | --- | --- | --- | --- |
 | `00` | `40` | `02` | — | `01` | — |
 | `01` | — | — | `00` | — | — |
