@@ -15,9 +15,17 @@ DESKTOP_TARGETS = (
     ("windows-x64", "x86_64-windows-gnu", "dll"),
     ("linux-x86", "x86-linux-gnu.2.17", "so"),
     ("linux-x64", "x86_64-linux-gnu.2.17", "so"),
+    ("linux-armv6", "arm-linux-gnueabihf.2.17", "so"),
     ("linux-armv7", "arm-linux-gnueabihf.2.17", "so"),
     ("linux-arm64", "aarch64-linux-gnu.2.17", "so"),
 )
+# Hard-float ARM baselines. ARMv6 + VFPv2 covers the oldest boards (ARM1176,
+# Raspberry Pi 1/Zero). ARMv7 is the Debian armhf baseline: ARMv7-A, Thumb-2
+# and VFPv3-D16 without NEON or hardware divide, so it also runs on Cortex-A9.
+CPU_FLAGS = {
+    "linux-armv6": "-mcpu=arm1176jzf_s",
+    "linux-armv7": "-mcpu=generic+v7a+vfp3d16-neon-d32",
+}
 ANDROID_ABIS = ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 CORE_NAMES = ("gam8", "gam82p")
 LICENSE_FILES = ("LICENSE", "NOTICE", "third_party/MAME-BSD.txt")
@@ -34,8 +42,8 @@ def build_desktop(zig, scratch, packages):
         flags = []
         if extension == "so":
             flags.extend(("-fPIC", "-Wl,-z,defs", "-Wl,--version-script=link.T"))
-        if name == "linux-armv7":
-            flags.append("-mcpu=arm1176jzf_s")
+        if name in CPU_FLAGS:
+            flags.append(CPU_FLAGS[name])
         for core in CORE_NAMES:
             library = package / f"{core}_libretro.{extension}"
             variant = ["-DGAM8_TWO_PLAYER"] if core == "gam82p" else []
