@@ -1,12 +1,14 @@
 """Build and package all supported Gam8 release targets."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 from uuid import uuid4
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +34,13 @@ LICENSE_FILES = ("LICENSE", "NOTICE", "third_party/MAME-BSD.txt")
 LICENSE_BUNDLE = Path("licenses/gam8/COPYING.txt")
 RK3326_PACKAGE = "rk3326-arkos"
 RK3326_ARCHES = (("aarch64", "linux-arm64"), ("armhf", "linux-armv7"))
+ROCKNIX_PACKAGE = "rocknix"
+ROCKNIX_ARCHES = (("aarch64", "linux-arm64"), ("x86_64", "linux-x64"))
+MUOS_PACKAGE = "muos"
+MUOS_ARCHES = (("aarch64", "linux-arm64"),)
+MUOS_ARCHIVE = "Gam8.muxupd"
+# Fixed timestamp so identical inputs give an identical archive.
+ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 
 
 def build_desktop(zig, scratch, packages):
@@ -130,6 +139,40 @@ def publish(builds, staging):
         print(f"Published dist/{name.as_posix()}/{core.as_posix()}", flush=True)
 
 
+def copy_cores(package_name, arches, install, with_info=True):
+    """Copy the Linux cores into install/<arch>/ for an on-device installer."""
+    for arch, source in arches:
+        (install / arch).mkdir(parents=True)
+        for core in CORE_NAMES:
+            relative_paths = [f"cores/{core}_libretro.so"]
+            if with_info:
+                relative_paths.append(f"info/{core}_libretro.info")
+            for relative_path in relative_paths:
+                library = ROOT / "dist" / source / relative_path
+                if not library.is_file() or not library.stat().st_size:
+                    raise OSError(f"Missing build output for {package_name}: {library}")
+                shutil.copy2(library, install / arch / Path(relative_path).name)
+
+
+def copy_text(source, target):
+    """Copy a text file with LF line endings, as the device shells expect."""
+    text = source.read_text(encoding="utf-8").replace("\r\n", "\n")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(text.encode("utf-8"))
+
+
+def move_package(package, package_name):
+    destination = ROOT / "dist" / package_name
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in sorted(package.rglob("*")):
+        output = destination / path.relative_to(package)
+        if path.is_dir():
+            output.mkdir(parents=True, exist_ok=True)
+        else:
+            path.replace(output)
+    print(f"Published dist/{package_name}", flush=True)
+
+
 def publish_rk3326(staging):
     """Assemble an SD card overlay for ArkOS-style RK3326 handhelds from the Linux ARM builds."""
     template = ROOT / "packaging" / RK3326_PACKAGE
@@ -137,27 +180,58 @@ def publish_rk3326(staging):
     install = package / "ports" / "gam8-install"
     for directory in ("gamate", "bios"):
         (package / directory).mkdir(parents=True)
-    for arch, source in RK3326_ARCHES:
-        (install / arch).mkdir(parents=True)
-        for core in CORE_NAMES:
-            for relative_path in (f"cores/{core}_libretro.so", f"info/{core}_libretro.info"):
-                library = ROOT / "dist" / source / relative_path
-                if not library.is_file() or not library.stat().st_size:
-                    raise OSError(f"Missing build output for {RK3326_PACKAGE}: {library}")
-                shutil.copy2(library, install / arch / Path(relative_path).name)
+    copy_cores(RK3326_PACKAGE, RK3326_ARCHES, install)
     shutil.copy2(ROOT / "dist" / "linux-arm64" / LICENSE_BUNDLE, install / LICENSE_BUNDLE.name)
-    for name, target in (("Install Gam8.sh", package / "ports"), ("README.txt", package)):
-        text = (template / name).read_text(encoding="utf-8").replace("\r\n", "\n")
-        (target / name).write_bytes(text.encode("utf-8"))
+    copy_text(template / "Install Gam8.sh", package / "ports" / "Install Gam8.sh")
+    copy_text(template / "README.txt", package / "README.txt")
+    move_package(package, RK3326_PACKAGE)
 
-    destination = ROOT / "dist" / RK3326_PACKAGE
-    for path in sorted(package.rglob("*")):
-        output = destination / path.relative_to(package)
-        if path.is_dir():
-            output.mkdir(parents=True, exist_ok=True)
-        else:
-            path.replace(output)
-    print(f"Published dist/{RK3326_PACKAGE}", flush=True)
+
+def publish_rocknix(staging):
+    """Assemble a roms folder overlay for ROCKNIX from the Linux ARM64 and x64 builds."""
+    template = ROOT / "packaging" / ROCKNIX_PACKAGE
+    package = staging / ROCKNIX_PACKAGE
+    install = package / "ports" / "gam8-install"
+    for directory in ("gamate", "bios"):
+        (package / directory).mkdir(parents=True)
+    copy_cores(ROCKNIX_PACKAGE, ROCKNIX_ARCHES, install)
+    shutil.copy2(ROOT / "dist" / "linux-arm64" / LICENSE_BUNDLE, install / LICENSE_BUNDLE.name)
+    copy_text(template / "es_systems_gamate.cfg", install / "es_systems_gamate.cfg")
+    copy_text(template / "Install Gam8.sh", package / "ports" / "Install Gam8.sh")
+    copy_text(template / "README.txt", package / "README.txt")
+    move_package(package, ROCKNIX_PACKAGE)
+
+
+def publish_muos(staging):
+    """Build a muOS Archive Manager update that installs the cores through /opt/update.sh."""
+    template = ROOT / "packaging" / MUOS_PACKAGE
+    package = staging / MUOS_PACKAGE
+    payload = staging / "muos-payload"
+    install = payload / "opt" / "gam8-install"
+    copy_cores(MUOS_PACKAGE, MUOS_ARCHES, install, with_info=False)
+    for ini in sorted((template / "assign").glob("*.ini")):
+        copy_text(ini, install / "assign" / ini.name)
+    copy_text(template / "Bit Corporation Gamate.json", install / "Bit Corporation Gamate.json")
+    copy_text(template / "update.sh", payload / "opt" / "update.sh")
+
+    # muOS 2612 checks every file of a .muxupd against manifest.sha256.
+    files = sorted(path for path in payload.rglob("*") if path.is_file())
+    names = [path.relative_to(payload).as_posix() for path in files]
+    manifest = "".join(
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n" for path, name in zip(files, names)
+    )
+    package.mkdir(parents=True)
+    with zipfile.ZipFile(package / MUOS_ARCHIVE, "w", zipfile.ZIP_STORED) as archive:
+        for name, data in [("manifest.sha256", manifest.encode("utf-8")),
+                           *((name, path.read_bytes()) for path, name in zip(files, names))]:
+            entry = zipfile.ZipInfo(name, ZIP_DATE)
+            entry.create_system = 3
+            mode = 0o755 if name.endswith((".sh", ".so")) else 0o644
+            entry.external_attr = (0o100000 | mode) << 16
+            archive.writestr(entry, data)
+    copy_text(template / "README.txt", package / "README.txt")
+    shutil.copy2(ROOT / "dist" / "linux-arm64" / LICENSE_BUNDLE, package / LICENSE_BUNDLE.name)
+    move_package(package, MUOS_PACKAGE)
 
 
 def main():
@@ -187,6 +261,8 @@ def main():
             builds.extend(build_android(Path(ndk_build).resolve(), scratch, packages))
         publish(builds, scratch / "release")
         publish_rk3326(scratch / "release")
+        publish_rocknix(scratch / "release")
+        publish_muos(scratch / "release")
     except (OSError, subprocess.CalledProcessError, KeyboardInterrupt) as error:
         print(f"Release build failed: {error or type(error).__name__}", file=sys.stderr)
         return 1

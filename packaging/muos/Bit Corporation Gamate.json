@@ -1,0 +1,12 @@
+{
+  "catalogue": "Bit Corporation Gamate",
+  "lookup": 0,
+  "default": "gam8",
+  "runtime": "retroarch",
+  "friendly": ["gamate", "bitcorporationgamate", "bitcorpgamate"],
+  "bios": [],
+  "libretro": {
+    "gam8": {"name": "Gam8", "core": "gam8_libretro.so", "config": "Gam8", "bios_required": 0},
+    "gam82p": {"name": "Gam82P", "core": "gam82p_libretro.so", "config": "Gam82P", "bios_required": 0}
+  }
+}
