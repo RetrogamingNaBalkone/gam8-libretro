@@ -105,8 +105,7 @@ static void link_state(stream_t *s, machine_t *m)
 #undef FIELD
 enum {
     STATE_HEADER = 20,
-    STATE_DISPLAY = 18,
-    STATE_MAGIC = SCREEN_COUNT == 2 ? 0x32534d47 : 0x31534d47
+    STATE_MAGIC = SCREEN_COUNT == 2 ? 0x34534d47 : 0x33534d47 // "GMS4" / "GMS3"
 };
 size_t retro_serialize_size(void)
 {
@@ -114,7 +113,7 @@ size_t retro_serialize_size(void)
     machine_state(&count, &machine);
     if (SCREEN_COUNT == 2)
         link_state(&count, &machine);
-    return STATE_HEADER + count.pos * SCREEN_COUNT + STATE_DISPLAY + PIXELS * 4;
+    return STATE_HEADER + count.pos * SCREEN_COUNT;
 }
 bool retro_serialize(void *data, size_t size)
 {
@@ -136,13 +135,6 @@ bool retro_serialize(void *data, size_t size)
         if (SCREEN_COUNT == 2)
             link_state(&s, &machines[i]);
     }
-    bool save_history = valid_history && !reset_history;
-    scalar(&s, save_history, 1);
-    scalar(&s, ghost, 1);
-    for (unsigned i = 0; i < 4; ++i)
-        scalar(&s, colors[i], 4);
-    for (unsigned i = 0; i < PIXELS; ++i)
-        scalar(&s, save_history ? history[i] : 0, 4);
     uint32_t crc = gamate_crc32(s.out + STATE_HEADER, needed - STATE_HEADER);
     s.pos = 16;
     scalar(&s, crc, 4);
@@ -195,15 +187,7 @@ bool retro_unserialize(const void *data, size_t size)
         (context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_INSTANCE ||
          context == RETRO_SAVESTATE_CONTEXT_RUNAHEAD_SAME_BINARY))
         return true;
-    bool restore = scalar(&s, 0, 1) != 0;
-    if (scalar(&s, 0, 1) != ghost)
-        restore = false;
-    for (unsigned i = 0; i < 4; ++i)
-        if (scalar(&s, 0, 4) != colors[i])
-            restore = false;
-    for (unsigned i = 0; i < PIXELS; ++i)
-        history[i] = (uint32_t)scalar(&s, 0, 4);
-    valid_history = restore;
+    valid_history = false;
     reset_history = false;
     return true;
 }

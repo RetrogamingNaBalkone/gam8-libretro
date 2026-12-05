@@ -179,13 +179,11 @@ static void check_history_reset(void *state, size_t size)
     seed_ghost_history();
     CHECK(retro_serialize(state, size));
     reset_history = true;
-    CHECK(retro_unserialize(state, size) && valid_history && !reset_history);
+    CHECK(retro_unserialize(state, size) && !valid_history && !reset_history);
+    av_flags = RETRO_AV_ENABLE_AUDIO;
     retro_run();
-    CHECK(first == 0xbfbfbf);
-
-    reset_history = true;
-    CHECK(retro_serialize(state, size));
-    CHECK(retro_unserialize(state, size) && !valid_history && !reset_history && !history[0]);
+    CHECK(!valid_history && first == 0x7f7f7f && history[0] == 0x7f7f7f);
+    av_flags = RETRO_AV_ENABLE_VIDEO | RETRO_AV_ENABLE_AUDIO;
     retro_run();
     CHECK(first == 0xffffff);
 }
@@ -231,13 +229,14 @@ int main(void)
     retro_run();
     CHECK(first == 0x7f7f7f);
     size_t size = retro_serialize_size();
+    CHECK(size <= SCREEN_COUNT * 18000u);
     void *state = malloc(size);
     CHECK(state && retro_serialize(state, size));
     retro_run();
     CHECK(first == 0xbfbfbf);
     CHECK(retro_unserialize(state, size));
     retro_run();
-    CHECK(first == 0xbfbfbf);
+    CHECK(first == 0xffffff);
     check_hidden_frames();
     check_hard_audio_mute(state, size);
     check_history_reset(state, size);

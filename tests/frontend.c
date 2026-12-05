@@ -102,14 +102,21 @@ static int16_t input(unsigned port, unsigned device, unsigned index, unsigned id
 }
 static void state_test(void)
 {
+    enum { REPLAY_FRAMES = 4 };
+    uint32_t video_hashes[REPLAY_FRAMES], audio_hashes[REPLAY_FRAMES];
     size_t size = retro_serialize_size();
     uint8_t *state = (uint8_t *)malloc(size);
     CHECK(state && !retro_serialize(state, size - 1) && retro_serialize(state, size));
-    retro_run();
-    uint32_t v = last_video, a = last_audio;
+    for (unsigned i = 0; i < REPLAY_FRAMES; ++i) {
+        retro_run();
+        video_hashes[i] = last_video;
+        audio_hashes[i] = last_audio;
+    }
     CHECK(retro_unserialize(state, size));
-    retro_run();
-    CHECK(v == last_video && a == last_audio);
+    for (unsigned i = 0; i < REPLAY_FRAMES; ++i) {
+        retro_run();
+        CHECK(video_hashes[i] == last_video && audio_hashes[i] == last_audio);
+    }
     state[size - 10] ^= 1;
     CHECK(!retro_unserialize(state, size));
     free(state);
@@ -194,8 +201,10 @@ int main(int argc, char **argv)
         palette = "game";
         updated = true;
         retro_run();
-        state_test();
         ghost = "off";
+        updated = true;
+        retro_run();
+        state_test();
         palette = "gray";
         updated = true;
         retro_run();
