@@ -1,4 +1,5 @@
-Gam8 for muOS / MustardOS 2508 (Goose) and 2612 (Supernova) on 64-bit ARM
+Gam8 for muOS / MustardOS 2601 (Jacaranda), 2606 (Andromeda) and
+2612 (Supernova) on 64-bit ARM
 
 1. Copy Gam8.muxupd into the ARCHIVE folder at the root of the SD1 card
    (SD2 and USB also work). Create the folder if it does not exist.
@@ -12,15 +13,16 @@ Gam8 for muOS / MustardOS 2508 (Goose) and 2612 (Supernova) on 64-bit ARM
    system instead, pick "Bit Corporation Gamate" and the Gam8 core.
 
 Where the files go:
-  2612        cores in /opt/muos/share/core, system definition in
-              MUOS/info/manifest/core/Portable Consoles/
-  2508.1-.4   cores in /opt/muos/share/core, assignment in
-              /opt/muos/share/info/assign/Bit Corporation Gamate/
-  2508.0      cores in MUOS/core, assignment in
-              MUOS/info/assign/Bit Corporation Gamate/
+  2612   cores in /opt/muos/share/core, system definition in
+         MUOS/info/manifest/core/Portable Consoles/
+  2606   cores in /opt/muos/share/core, system entry added to
+         /opt/muos/share/info/manifest/core.json and, if you saved core
+         assignments in the web editor, to MUOS/info/manifest/core.json
+  2601   cores in /opt/muos/share/core, assignment in
+         /opt/muos/share/info/assign/Bit Corporation Gamate/
 
 The system runs on RetroArch by default. Gam82P (two linked Gamates on one
 screen) is installed as a second core for the same system.
 
-A system update can replace the files in /opt/muos/share/core. Install
+A system update can replace the files in /opt/muos/share. Install
 Gam8.muxupd again after updating muOS.

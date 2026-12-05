@@ -214,7 +214,7 @@ def publish_muos(staging):
     copy_text(template / "Bit Corporation Gamate.json", install / "Bit Corporation Gamate.json")
     copy_text(template / "update.sh", payload / "opt" / "update.sh")
 
-    # muOS 2612 checks every file of a .muxupd against manifest.sha256.
+    # muOS 2606 and later check every file of a .muxupd against manifest.sha256.
     files = sorted(path for path in payload.rglob("*") if path.is_file())
     names = [path.relative_to(payload).as_posix() for path in files]
     manifest = "".join(
