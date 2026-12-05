@@ -146,7 +146,7 @@ static void reference_cycle(machine_t *m, int16_t *pcm, size_t *samples)
     }
     // Isolate the same CPU bus cycle from the scheduler for the timing oracle.
     raw_cpu_cycle = true;
-    cpu_accesses(m, 1, m->irq_width != 0);
+    cpu_cycles(m, 1, m->irq_width != 0);
     raw_cpu_cycle = false;
     if (m->irq_width)
         --m->irq_width;

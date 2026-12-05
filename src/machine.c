@@ -38,15 +38,25 @@ static bool page_changing(uint16_t base, int delta) { return ((base + delta) ^ b
             GAMATE_TRACE_CLOCK();                                                                  \
     } while (0)
 
+// The cycle budget lives in the machine, not in a local: with a local, clang
+// splits it across the ~1000 resume points of cpu_accesses and spills dozens
+// of copies to the stack on every instruction, which in-order ARM cores pay for.
 #define ACCESS_END(next)                                                                           \
     do {                                                                                           \
-        if (!--budget) {                                                                           \
+        if (!--m->budget) {                                                                        \
             c->micro = (next);                                                                      \
             return;                                                                                \
         }                                                                                          \
     } while (0)
 
 #include "cpu_ops.inc"
+
+// Run exactly `cycles` bus cycles at a constant IRQ level.
+static void cpu_cycles(machine_t *m, unsigned cycles, bool irq)
+{
+    m->budget = cycles;
+    cpu_accesses(m, cycles, irq);
+}
 #undef ACCESS_BEGIN
 #undef ACCESS_END
 #undef TRACE_MICRO
@@ -415,7 +425,7 @@ static void cpu_run(machine_t *m, unsigned budget, run_t *out)
             GAMATE_TRACE_CLOCK();
             m->countdown = 0;
             machine_event_begin(m);
-            cpu_accesses(m, 1, m->irq_line);
+            cpu_cycles(m, 1, m->irq_line);
             machine_event(m, out->pcm, &out->samples);
             --budget;
         } else {
@@ -426,7 +436,7 @@ static void cpu_run(machine_t *m, unsigned budget, run_t *out)
             unsigned span = idle < budget ? idle : budget;
 #endif
             m->countdown -= span;
-            cpu_accesses(m, span, m->irq_line);
+            cpu_cycles(m, span, m->irq_line);
             budget -= span;
         }
     }

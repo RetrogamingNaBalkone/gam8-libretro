@@ -41,6 +41,8 @@ typedef struct {
     uint8_t cable;
     uint8_t countdown, event_span;
     bool irq_line;
+    // Bus cycles left in the current cpu_accesses call.
+    unsigned budget;
 } machine_t;
 
 // The caller keeps cart and its ROM/BIOS data alive while the machine uses them.
