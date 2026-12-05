@@ -4,10 +4,6 @@
 #include "machine.h"
 #include <string.h>
 
-static const uint8_t *rom, *firmware;
-static size_t rom_mask;
-static enum board board_type;
-static bool cable_connected;
 enum { F_C = 1, F_Z = 2, F_I = 4, F_D = 8, F_B = 16, F_E = 32, F_V = 64, F_N = 128 };
 static uint8_t read_bus(machine_t *m, uint16_t addr);
 static void write_bus(machine_t *m, uint16_t addr, uint8_t data);
@@ -61,12 +57,9 @@ enum board machine_board(uint32_t crc, size_t size, bool use_multicart)
     return size <= 0x8000 ? PLAIN : BANKED;
 }
 
-void machine_cart(const uint8_t *data, size_t size, const uint8_t *bios, enum board pcb)
+void machine_cart(cart_t *cart, const uint8_t *rom, size_t size, const uint8_t *bios, enum board type)
 {
-    rom = data;
-    rom_mask = size ? size - 1 : 0;
-    firmware = bios;
-    board_type = pcb;
+    *cart = (cart_t){rom, bios, size ? size - 1 : 0, type};
 }
 
 void machine_reset(machine_t *m)
@@ -83,11 +76,11 @@ void machine_reset(machine_t *m)
     m->link_out = m->link_in = m->link_clocks = m->link_ready = 0;
 }
 
-void machine_power(machine_t *m)
+void machine_power(machine_t *m, const cart_t *cart)
 {
     memset(m, 0, sizeof(*m));
+    m->cart = cart;
     memset(m->ram, 255, sizeof(m->ram));
-    filter_init();
     // MAME renders every source sample whose start precedes a register write.
     m->sound_phase = CPU_HZ - 1;
     m->cpu.P = 0x36;
@@ -111,19 +104,20 @@ static uint8_t cartridge_read(machine_t *m, uint16_t addr)
         return (uint8_t)(bit << 1);
     }
     unsigned offset = addr - 0x6000;
-    if (board_type != PLAIN) {
+    const cart_t *cart = m->cart;
+    if (cart->type != PLAIN) {
         unsigned bank = offset >= 0x4000 ? m->bank : m->multibank;
         offset = bank * 0x4000 + (offset & 0x3fff);
     }
-    return rom[offset & rom_mask];
+    return cart->rom[offset & cart->mask];
 }
 
 static void cartridge_write(machine_t *m, uint16_t addr, uint8_t data)
 {
     if (m->unlocked) {
-        if (board_type != PLAIN && addr == 0xc000)
+        if (m->cart->type != PLAIN && addr == 0xc000)
             m->bank = data;
-        if (board_type == MULTI && addr == 0x8000)
+        if (m->cart->type == MULTI && addr == 0x8000)
             m->multibank = data;
     } else if (!m->replying && !m->failed) {
         static const char key[] = "BIT CORPORATION";
@@ -149,7 +143,7 @@ static uint8_t read_bus(machine_t *m, uint16_t addr)
     if (addr < 0x2000)
         return m->ram[addr & 1023];
     if (addr >= 0xe000)
-        return firmware[addr & 4095];
+        return m->cart->bios[addr & 4095];
     if (addr >= 0x6000)
         return cartridge_read(m, addr);
     switch (addr >> 10) {
@@ -184,7 +178,7 @@ static void write_bus(machine_t *m, uint16_t addr, uint8_t data)
         m->ram[addr & 1023] = data;
     else if (addr >= 0x6000 && addr < 0xe000)
         cartridge_write(m, addr, data);
-    else if (cable_connected && (addr >> 10) == 0x11) {
+    else if (m->cable && (addr >> 10) == 0x11) {
         m->link_out = data;
         m->link_clocks = 8;
     } else if ((addr >> 10) == 0x10) {
@@ -303,7 +297,7 @@ static void deliver_byte(machine_t *sender, machine_t *receiver)
 size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *pcm[2])
 {
     size_t samples[2] = {0, 0};
-    cable_connected = true;
+    machines[0].cable = machines[1].cable = 1;
     for (unsigned line = 0; line < HEIGHT; ++line) {
         if (pixels) {
             scanline(&machines[0], line, pixels[0] + line * WIDTH);
@@ -318,6 +312,6 @@ size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *
             deliver_byte(&machines[1], &machines[0]);
         }
     }
-    cable_connected = false;
+    machines[0].cable = machines[1].cable = 0;
     return samples[0];
 }

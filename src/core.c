@@ -27,6 +27,7 @@ static machine_t machines[2];
 static uint8_t second_lcd[WIDTH * HEIGHT];
 static int16_t second_pcm[1600];
 static uint8_t *cart, bios[4096], lcd[WIDTH * HEIGHT];
+static cart_t cartridge;
 static uint32_t history[PIXELS], colors[4], cart_id, bios_id;
 // Version 1 identified the board from the cartridge CRC and size alone.
 static unsigned state_version = 1;
@@ -379,10 +380,10 @@ bool retro_load_game(const struct retro_game_info *game)
     bool use_multicart = !strcmp(option("gamate_mapper", "auto"), "4in1");
     enum board pcb = machine_board(cart_id, game->size, use_multicart);
     state_version = use_multicart && pcb != machine_board(cart_id, game->size, false) ? 2 : 1;
-    machine_cart(cart, game->size, bios, pcb);
-    machine_power(&machine);
+    machine_cart(&cartridge, cart, game->size, bios, pcb);
+    machine_power(&machine, &cartridge);
     if (SCREEN_COUNT == 2)
-        machine_power(&machines[1]);
+        machine_power(&machines[1], &cartridge);
     bool duplicate = false;
     can_dupe = env(RETRO_ENVIRONMENT_GET_CAN_DUPE, &duplicate) && duplicate;
     memset(history, 0, sizeof(history));
@@ -418,7 +419,8 @@ void retro_unload_game(void)
 #ifndef GAM8_TWO_PLAYER
     net_stop();
 #endif
-    machine_cart(NULL, 0, NULL, PLAIN);
+    machines[0].cart = machines[1].cart = NULL;
+    cartridge = (cart_t){0};
     free(cart);
     cart = NULL;
     valid_history = false;

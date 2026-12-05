@@ -1,18 +1,7 @@
 // BSD-3-Clause, adapted from MAME's audio_resampler_lofi by Olivier Galibert.
 // For Gamate the source is 138531 Hz and three AY samples form one group.
 enum { AY_RATE = 138531, GROUP_RATE_DEN = 3 * SAMPLE_RATE };
-static int32_t f0[4097], f1[4097];
-static void filter_init(void)
-{
-    for (unsigned i = 0; i <= 4096; ++i) {
-        double p = i / 4096.0;
-        f0[i] = (int32_t)((p - p * p * p) * (65536.0 / 6) + 0.5);
-        if (i <= 2048)
-            f1[i] = (int32_t)((p + (p * p - p * p * p) * 0.5) * 65536 + 0.5);
-        else
-            f1[i] = 65536 + f0[i] + f0[4096 - i] - f1[4096 - i];
-    }
-}
+#include "filter_table.inc"
 
 static void source_sample(machine_t *m)
 {

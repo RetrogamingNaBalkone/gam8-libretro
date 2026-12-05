@@ -130,8 +130,8 @@ static bool net_waiting_for_frame(uint8_t joy)
     if (!link_net.hello_sent || !link_net.hello_received)
         return true;
     if (!link_net.started) {
-        machine_power(&machines[0]);
-        machine_power(&machines[1]);
+        machine_power(&machines[0], &cartridge);
+        machine_power(&machines[1], &cartridge);
         reset_history = true;
         link_net.started = true;
         if (logger)

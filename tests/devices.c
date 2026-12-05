@@ -63,11 +63,78 @@ static void check_resample_scale(void)
     }
 }
 
+static void check_filter_tables(void)
+{
+    for (unsigned i = 0; i <= 4096; ++i) {
+        double p = i / 4096.0;
+        int32_t outer = (int32_t)((p - p * p * p) * (65536.0 / 6) + 0.5);
+        CHECK(f0[i] == outer);
+        int32_t inner = i <= 2048
+                        ? (int32_t)((p + (p * p - p * p * p) * 0.5) * 65536 + 0.5)
+                        : 65536 + outer + f0[4096 - i] - f1[4096 - i];
+        CHECK(f1[i] == inner);
+    }
+}
+
+static void check_cart_context(void)
+{
+    static const uint8_t plain_rom[16384] = {[0] = 0x3c};
+    static const uint8_t multi_rom[65536] = {[0x4000] = 0x56, [0x8000] = 0x9a};
+    static uint8_t firmware[2][4096], expected_video[2][WIDTH * HEIGHT], video[WIDTH * HEIGHT];
+    static int16_t expected_audio[2][1600], audio[1600];
+    static machine_t reference, endpoints[2];
+    static cart_t fixtures[2];
+    const uint8_t program[] = {
+        0xa9, 0x00, 0x85, 0x10,             // Store a BIOS-specific byte.
+        0xa9, 0x02, 0x8d, 0x00, 0x80,       // Select lower bank 2.
+        0xa9, 0x01, 0x8d, 0x00, 0xc0,       // Select upper bank 1.
+        0xad, 0x00, 0x60, 0x85, 0x11,       // Read lower cartridge data.
+        0x8d, 0x07, 0x50,                   // Write it to VRAM.
+        0xad, 0x00, 0xa0, 0x85, 0x12,       // Read upper cartridge data.
+        0x4c, 0x04, 0xe0,
+    };
+    const uint8_t expected_ram[2][3] = {{0x12, 0x3c, 0x3c}, {0x34, 0x9a, 0x56}};
+    for (unsigned i = 0; i < 2; ++i) {
+        memcpy(firmware[i], program, sizeof(program));
+        firmware[i][1] = expected_ram[i][0];
+        firmware[i][0xffd] = 0xe0;
+    }
+    machine_cart(&fixtures[0], plain_rom, sizeof(plain_rom), firmware[0], PLAIN);
+    machine_cart(&fixtures[1], multi_rom, sizeof(multi_rom), firmware[1], MULTI);
+
+    size_t expected_samples[2];
+    for (unsigned i = 0; i < 2; ++i) {
+        machine_power(&reference, &fixtures[i]);
+        reference.unlocked = 1;
+        for (unsigned frame = 0; frame < 3; ++frame)
+            expected_samples[i] = machine_frame(&reference, expected_video[i], expected_audio[i]);
+        CHECK(!memcmp(reference.ram + 0x10, expected_ram[i], sizeof(expected_ram[i])));
+        machine_power(&endpoints[i], &fixtures[i]);
+        endpoints[i].unlocked = 1;
+    }
+    for (unsigned frame = 0; frame < 3; ++frame) {
+        for (unsigned i = 0; i < 2; ++i) {
+            size_t samples = machine_frame(&endpoints[i], video, audio);
+            if (frame == 2) {
+                CHECK(samples == expected_samples[i]);
+                CHECK(!memcmp(video, expected_video[i], sizeof(video)));
+                CHECK(!memcmp(audio, expected_audio[i], samples * 2 * sizeof(*audio)));
+            }
+        }
+    }
+    for (unsigned i = 0; i < 2; ++i) {
+        CHECK(!memcmp(endpoints[i].ram + 0x10, expected_ram[i], sizeof(expected_ram[i])));
+        machine_reset(&endpoints[i]);
+        CHECK(endpoints[i].cart == &fixtures[i] && read_bus(&endpoints[i], 0xe001) == expected_ram[i][0]);
+    }
+}
+
 static void check_link(void)
 {
     static uint8_t firmware[4096], screens[2][WIDTH * HEIGHT];
     static int16_t pcm[2][1600];
     static machine_t peers[2];
+    static cart_t fixture;
     uint8_t *video[2] = {screens[0], screens[1]};
     int16_t *audio[2] = {pcm[0], pcm[1]};
     /* Send the joypad value with eight clocks, then wait with IRQ masked. */
@@ -81,14 +148,15 @@ static void check_link(void)
     memcpy(firmware + 0x100, nmi, sizeof(nmi));
     firmware[0xffb] = 0xe1;
     firmware[0xffd] = 0xe0;
-    machine_cart(NULL, 0, firmware, PLAIN);
-    machine_power(&peers[0]);
-    machine_power(&peers[1]);
+    machine_cart(&fixture, NULL, 0, firmware, PLAIN);
+    machine_power(&peers[0], &fixture);
+    machine_power(&peers[1], &fixture);
     peers[0].joy = 0x35;
     peers[1].joy = 0xa6;
     CHECK(machine_linked_frame(peers, video, audio) == 789);
     CHECK(peers[0].ram[0x30] == 0xa6 && peers[1].ram[0x30] == 0x35);
-    machine_power(&peers[0]);
+    CHECK(!peers[0].cable && !peers[1].cable);
+    machine_power(&peers[0], &fixture);
     CHECK(machine_frame(&peers[0], video[0], audio[0]) == 789);
     CHECK(peers[0].ram[0x30] == 255 && !peers[0].link_clocks);
 }
@@ -98,8 +166,11 @@ int main(void)
     static uint8_t firmware_image[4096], image[65536], pixels[WIDTH * HEIGHT];
     static int16_t samples[1600];
     static machine_t m;
+    static cart_t fixture;
     check_crc32();
     check_resample_scale();
+    check_filter_tables();
+    check_cart_context();
     for (size_t size = 16384; size <= 524288; size *= 2) {
         CHECK(machine_cart_size_supported(size));
         CHECK(!machine_cart_size_supported(size - 1));
@@ -117,8 +188,8 @@ int main(void)
     const uint8_t program[] = {0xa9, 0x42, 0x8d, 0, 0x1c, 0xe6, 0, 0x4c, 7, 0xe0};
     memcpy(firmware_image, program, sizeof(program));
     firmware_image[0xffd] = 0xe0;
-    machine_cart(image, sizeof(image), firmware_image, MULTI);
-    machine_power(&m);
+    machine_cart(&fixture, image, sizeof(image), firmware_image, MULTI);
+    machine_power(&m, &fixture);
     CHECK(machine_frame(&m, pixels, samples) == 789 && read_bus(&m, 0) == 0x43);
     CHECK(read_bus(&m, 0x5a00) == 1 && read_bus(&m, 0x5800) == 0 && read_bus(&m, 0x5a00) == 3);
     for (const char *p = "BIT CORPORATION"; *p; ++p) {

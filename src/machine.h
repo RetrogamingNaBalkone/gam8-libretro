@@ -13,6 +13,12 @@ typedef struct {
 enum { WIDTH = 160, HEIGHT = 150, CPU_HZ = 2216500, SAMPLE_RATE = 48000 };
 enum board { PLAIN, BANKED, MULTI };
 typedef struct {
+    const uint8_t *rom, *bios;
+    size_t mask;
+    enum board type;
+} cart_t;
+
+typedef struct {
     uint8_t reg[16], tone[3], noise_phase, attack, hold, alternate, holding, step;
     uint16_t count[3], noise_count;
     uint32_t rng, env_count;
@@ -30,11 +36,15 @@ typedef struct {
     uint32_t audio_phase, line_phase;
     psg_t psg;
     uint8_t link_out, link_in, link_clocks, link_ready;
+    // Runtime context, excluded from the savestate.
+    const cart_t *cart;
+    uint8_t cable;
 } machine_t;
 
-void machine_power(machine_t *m);
+// The caller keeps cart and its ROM/BIOS data alive while the machine uses them.
+void machine_power(machine_t *m, const cart_t *cart);
 void machine_reset(machine_t *m);
-void machine_cart(const uint8_t *data, size_t size, const uint8_t *bios, enum board pcb);
+void machine_cart(cart_t *cart, const uint8_t *rom, size_t size, const uint8_t *bios, enum board type);
 // Pass NULL for pixels to step a frame without rasterizing the LCD.
 size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm);
 size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *pcm[2]);

@@ -84,15 +84,9 @@ static unsigned parse_frames(const char *text)
     return (unsigned)count;
 }
 
-static void synthetic_power(machine_t *endpoint)
+static void synthetic_power(machine_t *endpoint, const cart_t *fixture)
 {
-    static const uint8_t synthetic_bios[4096] = {
-        0x8d, 0x07, 0x50, 0xe8, 0xbd, 0x00, 0x60, 0x4c, 0x00, 0xe0,
-        [0xffc] = 0x00, [0xffd] = 0xe0, [0xffe] = 0x00, [0xfff] = 0xe0,
-    };
-    static const uint8_t synthetic_cart[32768];
-    machine_cart(synthetic_cart, sizeof(synthetic_cart), synthetic_bios, PLAIN);
-    machine_power(endpoint);
+    machine_power(endpoint, fixture);
     // The test BIOS starts in the cartridge read loop without an unlock exchange.
     endpoint->unlocked = 1;
 }
@@ -147,6 +141,11 @@ static double bench_psg(unsigned frames)
 
 static void bench_synthetic(unsigned frames)
 {
+    static const uint8_t synthetic_bios[4096] = {
+        0x8d, 0x07, 0x50, 0xe8, 0xbd, 0x00, 0x60, 0x4c, 0x00, 0xe0,
+        [0xffc] = 0x00, [0xffd] = 0xe0, [0xffe] = 0x00, [0xfff] = 0xe0,
+    };
+    static const uint8_t synthetic_cart[32768];
     static machine_t pair[2];
     static uint8_t pixels[2][WIDTH * HEIGHT];
     static int16_t samples[2][1600];
@@ -155,8 +154,10 @@ static void bench_synthetic(unsigned frames)
     size_t (*single_frame)(machine_t *, uint8_t *, int16_t *) = emulate_frame;
     size_t (*linked_frame)(machine_t *, uint8_t **, int16_t **) = emulate_pair;
     timings_t single, linked, raster, psg, crc;
+    static cart_t fixture;
+    machine_cart(&fixture, synthetic_cart, sizeof(synthetic_cart), synthetic_bios, PLAIN);
     for (unsigned run = 0; run < RUNS; ++run) {
-        synthetic_power(&pair[0]);
+        synthetic_power(&pair[0], &fixture);
         for (unsigned frame = 0; frame < WARMUP; ++frame)
             single_frame(&pair[0], screens[0], sound[0]);
         uint64_t start = ticks();
@@ -167,8 +168,8 @@ static void bench_synthetic(unsigned frames)
         psg[run] = bench_psg(frames);
         crc[run] = bench_crc(frames);
 
-        synthetic_power(&pair[0]);
-        synthetic_power(&pair[1]);
+        synthetic_power(&pair[0], &fixture);
+        synthetic_power(&pair[1], &fixture);
         for (unsigned frame = 0; frame < WARMUP; ++frame)
             linked_frame(pair, screens, sound);
         start = ticks();

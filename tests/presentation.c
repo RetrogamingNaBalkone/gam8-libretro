@@ -215,10 +215,10 @@ int main(void)
     bios[0] = 0x4c;
     bios[2] = 0xe0;
     bios[0xffd] = 0xe0;
-    machine_cart(cart, 16384, bios, PLAIN);
-    machine_power(&machine);
+    machine_cart(&cartridge, cart, 16384, bios, PLAIN);
+    machine_power(&machine, &cartridge);
     if (SCREEN_COUNT == 2)
-        machine_power(&machines[1]);
+        machine_power(&machines[1], &cartridge);
     ini = "[palette]\r\nrgb0=000000\r\nrgb1=FFFFFF\r\nrgb2=101112\r\nrgb3=667788\r\n";
     retro_run();
     CHECK(first == 0 && machine.joy == 0xdf);

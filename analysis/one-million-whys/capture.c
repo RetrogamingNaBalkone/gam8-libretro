@@ -1,6 +1,7 @@
 #include "machine.h"
 
 static machine_t console, campaign_checkpoint, bonus_checkpoint;
+static cart_t cartridge;
 static uint8_t screen[WIDTH * HEIGHT], captured_screen[WIDTH * HEIGHT];
 static int16_t audio[2048];
 static unsigned mode, captured, campaign_ready, bonus_ready;
@@ -43,7 +44,7 @@ static void instruction(machine_t *m)
 
 static void select_bonus_board(void)
 {
-    board_type = MULTI;
+    cartridge.type = MULTI;
 }
 
 static void capture(machine_t *m)
@@ -55,8 +56,8 @@ static void capture(machine_t *m)
 
 __declspec(dllexport) void boot(const uint8_t *cart_data, const uint8_t *bios_data)
 {
-    machine_cart(cart_data, 524288, bios_data, BANKED);
-    machine_power(&console);
+    machine_cart(&cartridge, cart_data, 524288, bios_data, BANKED);
+    machine_power(&console, &cartridge);
     mode = PLAY;
     campaign_ready = bonus_ready = 0;
 }

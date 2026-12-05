@@ -3,6 +3,7 @@
 #include <string.h>
 
 static machine_t consoles[2];
+static cart_t cartridge;
 static uint8_t screens[2][WIDTH * HEIGHT];
 static int16_t audio[2][2048];
 static unsigned frame;
@@ -28,9 +29,9 @@ static void instruction(machine_t *m)
 
 __declspec(dllexport) void boot(const uint8_t *rom_data, const uint8_t *bios_data)
 {
-    machine_cart(rom_data, 131072, bios_data, BANKED);
-    machine_power(&consoles[0]);
-    machine_power(&consoles[1]);
+    machine_cart(&cartridge, rom_data, 131072, bios_data, BANKED);
+    machine_power(&consoles[0], &cartridge);
+    machine_power(&consoles[1], &cartridge);
     frame = 0;
 }
 
@@ -52,16 +53,27 @@ __declspec(dllexport) void run(unsigned frames, unsigned pad0, unsigned pad1, in
 __declspec(dllexport) uint8_t *screen(unsigned side) { return screens[side]; }
 __declspec(dllexport) uint8_t *ram(unsigned side) { return consoles[side].ram; }
 __declspec(dllexport) unsigned counter(void) { return frame; }
-__declspec(dllexport) unsigned state_size(void) { return sizeof(consoles) + sizeof(frame); }
+// Keep the raw snapshot layout from before cart and cable were added.
+enum {
+    SNAPSHOT_END = offsetof(machine_t, link_ready) + sizeof(uint8_t),
+    SNAPSHOT_ALIGN = _Alignof(uint32_t),
+    SNAPSHOT_MACHINE = (SNAPSHOT_END + SNAPSHOT_ALIGN - 1) / SNAPSHOT_ALIGN * SNAPSHOT_ALIGN
+};
+_Static_assert(SNAPSHOT_MACHINE <= offsetof(machine_t, cart), "snapshot includes runtime context");
+__declspec(dllexport) unsigned state_size(void) { return 2 * SNAPSHOT_MACHINE + sizeof(frame); }
 __declspec(dllexport) void snapshot(uint8_t *data, int load)
 {
-    if (load) {
-        memcpy(consoles, data, sizeof(consoles));
-        memcpy(&frame, data + sizeof(consoles), sizeof(frame));
-    } else {
-        memcpy(data, consoles, sizeof(consoles));
-        memcpy(data + sizeof(consoles), &frame, sizeof(frame));
+    for (unsigned i = 0; i < 2; ++i) {
+        if (load)
+            memcpy(&consoles[i], data, SNAPSHOT_MACHINE);
+        else
+            memcpy(data, &consoles[i], SNAPSHOT_MACHINE);
+        data += SNAPSHOT_MACHINE;
     }
+    if (load)
+        memcpy(&frame, data, sizeof(frame));
+    else
+        memcpy(data, &frame, sizeof(frame));
 }
 
 __declspec(dllexport) void force_a(unsigned bank, unsigned pc, unsigned value)
