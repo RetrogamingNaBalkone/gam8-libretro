@@ -511,6 +511,9 @@ void retro_run(void)
         machine.joy = joy;
         samples = machine_frame(&machine, lcd, pcm);
     }
+#ifdef GAMATE_BENCH_VIDEO_BEGIN
+    GAMATE_BENCH_VIDEO_BEGIN();
+#endif
     for (size_t i = 0; i < PIXELS; ++i) {
         size_t row = i / FRAME_WIDTH;
         size_t column = i % FRAME_WIDTH;
@@ -526,6 +529,9 @@ void retro_run(void)
             frame565[i] = (uint16_t)(((c >> 8) & 0xf800) | ((c >> 5) & 0x7e0) | ((c >> 3) & 31));
     }
     valid_history = true;
+#ifdef GAMATE_BENCH_VIDEO_END
+    GAMATE_BENCH_VIDEO_END();
+#endif
     video(rgb565 ? (void *)frame565 : (void *)history, FRAME_WIDTH, HEIGHT, FRAME_WIDTH * (rgb565 ? 2 : 4));
     present_audio(samples);
 }

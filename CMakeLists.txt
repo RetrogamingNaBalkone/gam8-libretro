@@ -19,7 +19,8 @@ if(GAM8_TESTS)
   add_executable(gam8_devices tests/devices.c src/psg.c)
   add_executable(gam8_presentation tests/presentation.c src/machine.c src/psg.c)
   add_executable(gam8_frontend tests/frontend.c tests/traced_machine.c src/core.c src/psg.c)
-  set_target_properties(gam8_devices gam8_presentation gam8_frontend
+  add_executable(gam8_bench tests/bench.c src/psg.c)
+  set_target_properties(gam8_devices gam8_presentation gam8_frontend gam8_bench
                         PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED YES)
   add_test(NAME gam8_devices COMMAND gam8_devices)
   add_test(NAME gam8_presentation COMMAND gam8_presentation)
