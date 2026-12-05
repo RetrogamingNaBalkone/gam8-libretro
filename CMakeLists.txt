@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.15)
 project(gam8_libretro LANGUAGES C)
+if(MSVC)
+  add_compile_options("$<$<CONFIG:Release>:/O2>")
+elseif(CMAKE_C_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$")
+  add_compile_options("$<$<CONFIG:Release>:-O2>")
+endif()
+
 option(GAM8_STATIC "Build an archive for statically linked frontends" OFF)
 if(GAM8_STATIC)
   set(core_type STATIC)

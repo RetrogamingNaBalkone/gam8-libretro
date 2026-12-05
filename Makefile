@@ -216,7 +216,7 @@ include $(DEVKITPRO)/libnx/switch_rules
 	EXT=a
 	TARGET := $(TARGET_NAME)_libretro_$(platform).$(EXT)
 	DEFINES := -DSWITCH=1 -U__linux__ -U__linux -DRARCH_INTERNAL
-	CFLAGS := $(DEFINES) -g -O3 -fPIE -I$(LIBNX)/include/ -ffunction-sections -fdata-sections -ftls-model=local-exec -Wl,--allow-multiple-definition -specs=$(LIBNX)/switch.specs
+	CFLAGS := $(DEFINES) -g -fPIE -I$(LIBNX)/include/ -ffunction-sections -fdata-sections -ftls-model=local-exec -Wl,--allow-multiple-definition -specs=$(LIBNX)/switch.specs
 	CFLAGS += $(INCDIRS)
 	CFLAGS += $(INCLUDE)  -D__SWITCH__
 	CXXFLAGS := $(ASFLAGS) $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
@@ -233,8 +233,7 @@ else ifeq ($(platform), classic_armv7_a7)
 	TARGET := $(TARGET_NAME)_libretro.so
 	fpic := -fPIC
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-	CFLAGS += -Ofast -fsigned-char \
-	-flto=4 -fwhole-program -fuse-linker-plugin \
+	CFLAGS += -fsigned-char \
 	-fdata-sections -ffunction-sections -Wl,--gc-sections \
 	-fno-stack-protector -fno-ident -fomit-frame-pointer \
 	-falign-functions=1 -falign-jumps=1 -falign-loops=1 \
@@ -265,10 +264,8 @@ else ifeq ($(platform), classic_armv8_a35)
 	TARGET := $(TARGET_NAME)_libretro.so
 	fpic := -fPIC
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-	CFLAGS += -Ofast \
-	-fuse-linker-plugin \
-	-fno-stack-protector -fno-ident -fomit-frame-pointer \
-	-fmerge-all-constants -ffast-math -funroll-all-loops \
+	CFLAGS += -fno-stack-protector -fno-ident -fomit-frame-pointer \
+	-fmerge-all-constants -funroll-all-loops \
 	-marm -mcpu=cortex-a35 -mfpu=neon-fp-armv8 -mfloat-abi=hard
 	CXXFLAGS += $(CFLAGS)
 	CPPFLAGS += $(CFLAGS)
@@ -277,7 +274,7 @@ else ifeq ($(platform), classic_armv8_a35)
 	ARCH = arm
    DESMUME_JIT_ARM = 1
    CXXFLAGS += -DARM
-   LDFLAGS += -marm -mcpu=cortex-a35 -mfpu=neon-fp-armv8 -mfloat-abi=hard -Ofast -flto -fuse-linker-plugin
+   LDFLAGS += -marm -mcpu=cortex-a35 -mfpu=neon-fp-armv8 -mfloat-abi=hard
 #######################################
 
 # PSP
@@ -303,7 +300,7 @@ else ifeq ($(platform), ctr)
 	AR = $(DEVKITARM)/bin/arm-none-eabi-ar$(EXE_EXT)
 	FLAGS += -march=armv6k -mtune=mpcore -mfloat-abi=hard
 	FLAGS += -Wall -mword-relocations
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 	FLAGS += -DARM11 -D_3DS
 	STATIC_LINKING = 1
 
@@ -313,7 +310,7 @@ else ifeq ($(platform), rs90)
 	CC = /opt/rs90-toolchain/usr/bin/mipsel-linux-gcc
 	AR = /opt/rs90-toolchain/usr/bin/mipsel-linux-ar
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-	FLAGS += -fomit-frame-pointer -ffast-math -march=mips32 -mtune=mips32
+	FLAGS += -fomit-frame-pointer -march=mips32 -mtune=mips32
 	fpic := -fPIC
 
 # GCW0
@@ -322,7 +319,7 @@ else ifeq ($(platform), gcw0)
 	CC = /opt/gcw0-toolchain/usr/bin/mipsel-linux-gcc
 	AR = /opt/gcw0-toolchain/usr/bin/mipsel-linux-ar
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-	FLAGS += -fomit-frame-pointer -ffast-math -march=mips32 -mtune=mips32r2 -mhard-float
+	FLAGS += -fomit-frame-pointer -march=mips32 -mtune=mips32r2 -mhard-float
 	fpic := -fPIC
 
 # RETROFW
@@ -331,7 +328,7 @@ else ifeq ($(platform), retrofw)
 	CC = /opt/retrofw-toolchain/usr/bin/mipsel-linux-gcc
 	AR = /opt/retrofw-toolchain/usr/bin/mipsel-linux-ar
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-	FLAGS += -fomit-frame-pointer -ffast-math -march=mips32 -mtune=mips32
+	FLAGS += -fomit-frame-pointer -march=mips32 -mtune=mips32
 	fpic := -fPIC
 
 # MIYOO
@@ -340,7 +337,7 @@ else ifeq ($(platform), miyoo)
 	CC = /opt/miyoo/usr/bin/arm-linux-gcc
    AR = /opt/miyoo/usr/bin/arm-linux-ar
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
-	FLAGS += -fomit-frame-pointer -ffast-math -march=armv5te -mtune=arm926ej-s
+	FLAGS += -fomit-frame-pointer -march=armv5te -mtune=arm926ej-s
 	fpic := -fPIC
 
 # Raspberry Pi 1
@@ -350,7 +347,7 @@ else ifeq ($(platform), rpi1)
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
 	FLAGS += -DARM11
 	FLAGS += -marm -march=armv6j -mfpu=vfp -mfloat-abi=hard
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 
 # Raspberry Pi 2
 else ifeq ($(platform), rpi2)
@@ -359,7 +356,7 @@ else ifeq ($(platform), rpi2)
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
 	FLAGS += -DARM
 	FLAGS += -marm -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 
 # Raspberry Pi 3
 else ifeq ($(platform), rpi3)
@@ -368,7 +365,7 @@ else ifeq ($(platform), rpi3)
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
 	FLAGS += -DARM
 	FLAGS += -marm -marm -mcpu=cortex-a53 -mfpu=neon-fp-armv8 -mfloat-abi=hard
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 
 # Raspberry Pi 3 (64 bit)
 else ifeq ($(platform), rpi3_64)
@@ -377,7 +374,7 @@ else ifeq ($(platform), rpi3_64)
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
 	FLAGS += -DARM
 	FLAGS += -mcpu=cortex-a53 -mtune=cortex-a53
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 
 # Raspberry Pi 4
 else ifeq ($(platform), rpi4)
@@ -386,7 +383,7 @@ else ifeq ($(platform), rpi4)
 	SHARED := -shared -Wl,--no-undefined -Wl,--version-script=link.T
 	FLAGS += -DARM
 	FLAGS += -mcpu=cortex-a72 -mtune=cortex-a72
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 
 else ifeq ($(platform), emscripten)
 	TARGET := $(TARGET_NAME)_libretro_$(platform).bc
@@ -431,7 +428,7 @@ else ifneq (,$(findstring aarch64,$(platform)))
 	fpic := -fPIC
 	CFLAGS += -D_GNU_SOURCE=1
 	FLAGS += -DARM
-	FLAGS += -fomit-frame-pointer -ffast-math
+	FLAGS += -fomit-frame-pointer
 
 # Windows MSVC 2003 Xbox 1
 else ifeq ($(platform), xbox1_msvc2003)
