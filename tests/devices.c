@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+static unsigned traced_cycles;
+#define GAMATE_TRACE_CLOCK() (++traced_cycles)
 #include "../src/machine.c"
 #define CHECK(x)                                                                                   \
     do {                                                                                           \
@@ -74,6 +76,90 @@ static void check_filter_tables(void)
                         : 65536 + outer + f0[4096 - i] - f1[4096 - i];
         CHECK(f1[i] == inner);
     }
+}
+
+static void reference_cycle(machine_t *m, int16_t *pcm, size_t *samples)
+{
+    if (!--m->irq_timer) {
+        m->irq_timer = 16384;
+        m->irq_width = 10;
+    }
+    cpu_tick(m, m->irq_width != 0);
+    if (m->irq_width)
+        --m->irq_width;
+    m->sound_phase += AY_RATE;
+    if (m->sound_phase >= CPU_HZ) {
+        m->sound_phase -= CPU_HZ;
+        source_sample(m);
+    }
+    m->audio_phase += SAMPLE_RATE;
+    if (m->audio_phase >= CPU_HZ) {
+        m->audio_phase -= CPU_HZ;
+        output_sample(m, pcm + 2 * *samples);
+        ++*samples;
+    }
+}
+
+static void check_canonical_timing(const machine_t *expected, const machine_t *actual)
+{
+    CHECK(expected->irq_timer == actual->irq_timer && expected->irq_width == actual->irq_width);
+    CHECK(expected->sound_phase == actual->sound_phase && expected->audio_phase == actual->audio_phase);
+    CHECK(expected->filter_base == actual->filter_base && expected->filter_phase == actual->filter_phase &&
+          expected->sound_head == actual->sound_head);
+    CHECK(!memcmp(&expected->cpu, &actual->cpu, sizeof(actual->cpu)));
+    CHECK(!memcmp(&expected->psg, &actual->psg, sizeof(actual->psg)));
+    CHECK(!memcmp(expected->sound_ring, actual->sound_ring, sizeof(actual->sound_ring)));
+    CHECK(!memcmp(expected->ram, actual->ram, sizeof(actual->ram)));
+    CHECK(actual->countdown && actual->countdown == actual->event_span);
+    CHECK(actual->irq_line == (actual->irq_width != 0));
+}
+
+static void check_event_countdown(void)
+{
+    enum { SLICE = 1000, TRIAL = 500000, PCM = 2 * (SLICE * SAMPLE_RATE / CPU_HZ + 1) };
+    static const uint8_t firmware[4096] = {
+        0x58, 0xa9, 0x0c, 0x8d, 0x08, 0x40, 0xe6, 0x30, 0x4c, 0x01, 0xe0,
+        [0x100] = 0xa5, 0x30, 0x8d, 0x08, 0x40, 0xe6, 0x31, 0x40,
+        [0xffd] = 0xe0, [0xfff] = 0xe1,
+    };
+    static machine_t expected, actual;
+    static cart_t fixture;
+    machine_cart(&fixture, NULL, 0, firmware, PLAIN);
+    uint32_t seed = 0x854ce391u;
+    unsigned trace_start = traced_cycles;
+    for (unsigned trial = 0; trial < 2; ++trial) {
+        machine_power(&expected, &fixture);
+        expected.irq_timer = trial ? 0 : 2;
+        expected.irq_width = trial ? UINT8_MAX : 2;
+        expected.sound_phase = CPU_HZ - 2 * AY_RATE;
+        expected.audio_phase = CPU_HZ - 2 * SAMPLE_RATE;
+        actual = expected;
+        machine_rebuild_timing(&actual);
+
+        for (unsigned elapsed = 0; elapsed < TRIAL;) {
+            seed = seed * 1664525u + 1013904223u;
+            unsigned ticks = elapsed < 2 ? 1 : seed % SLICE + 1;
+            if (ticks > TRIAL - elapsed)
+                ticks = TRIAL - elapsed;
+            int16_t expected_pcm[PCM], actual_pcm[PCM];
+            size_t expected_samples = 0, actual_samples = 0;
+            for (unsigned i = 0; i < ticks; ++i) {
+                reference_cycle(&expected, expected_pcm, &expected_samples);
+                machine_cycle(&actual, actual_pcm, &actual_samples);
+            }
+            if (elapsed == 0) {
+                // Reset after one idle tick while the candidate is still lazy.
+                machine_reset(&expected);
+                machine_reset(&actual);
+            }
+            machine_sync(&actual);
+            check_canonical_timing(&expected, &actual);
+            CHECK(expected_samples == actual_samples &&
+                  !memcmp(expected_pcm, actual_pcm, actual_samples * 2 * sizeof(*actual_pcm)));
+            elapsed += ticks;
+        }
+    }
+    CHECK(traced_cycles - trace_start == 2 * TRIAL);
 }
 
 static void check_cart_context(void)
@@ -170,6 +256,7 @@ int main(void)
     check_crc32();
     check_resample_scale();
     check_filter_tables();
+    check_event_countdown();
     check_cart_context();
     for (size_t size = 16384; size <= 524288; size *= 2) {
         CHECK(machine_cart_size_supported(size));

@@ -4,6 +4,14 @@
 #include "machine.h"
 #include <string.h>
 
+#if defined(_MSC_VER)
+#define GAM8_NOINLINE __declspec(noinline)
+#elif defined(__GNUC__) || defined(__clang__)
+#define GAM8_NOINLINE __attribute__((noinline))
+#else
+#define GAM8_NOINLINE
+#endif
+
 enum { F_C = 1, F_Z = 2, F_I = 4, F_D = 8, F_B = 16, F_E = 32, F_V = 64, F_N = 128 };
 static uint8_t read_bus(machine_t *m, uint16_t addr);
 static void write_bus(machine_t *m, uint16_t addr, uint8_t data);
@@ -62,8 +70,43 @@ void machine_cart(cart_t *cart, const uint8_t *rom, size_t size, const uint8_t *
     *cart = (cart_t){rom, bios, size ? size - 1 : 0, type};
 }
 
+void machine_rebuild_timing(machine_t *m)
+{
+    unsigned next = (CPU_HZ - m->sound_phase + AY_RATE - 1) / AY_RATE;
+    unsigned audio = (CPU_HZ - m->audio_phase + SAMPLE_RATE - 1) / SAMPLE_RATE;
+    // The 16-bit pre-decrement wraps zero to UINT16_MAX before its next IRQ.
+    unsigned timer = m->irq_timer ? m->irq_timer : UINT16_MAX + 1u;
+    if (audio < next)
+        next = audio;
+    if (timer < next)
+        next = timer;
+    if (m->irq_width && m->irq_width < next)
+        next = m->irq_width;
+    m->event_span = m->countdown = (uint8_t)next;
+    m->irq_line = m->irq_width != 0;
+}
+
+static void advance_idle_clocks(machine_t *m, unsigned cycles)
+{
+    m->irq_timer = (uint16_t)(m->irq_timer - cycles);
+    if (m->irq_width)
+        m->irq_width -= cycles;
+    m->sound_phase += cycles * AY_RATE;
+    m->audio_phase += cycles * SAMPLE_RATE;
+}
+
+void machine_sync(machine_t *m)
+{
+    unsigned elapsed = m->event_span - m->countdown;
+    if (elapsed) {
+        advance_idle_clocks(m, elapsed);
+        m->event_span = m->countdown;
+    }
+}
+
 void machine_reset(machine_t *m)
 {
+    machine_sync(m);
     m->available = m->bank = m->multibank = 0;
     m->prot_bit = m->prot_byte = m->prot_seq = m->failed = m->replying = m->unlocked = 0;
     m->lcd = m->cursor = m->scroll_x = m->plane = 0;
@@ -74,6 +117,7 @@ void machine_reset(machine_t *m)
     m->cpu.micro = CPU_RESET;
     m->cpu.irq_taken = m->cpu.irq_sampled = m->cpu.nmi_pending = 0;
     m->link_out = m->link_in = m->link_clocks = m->link_ready = 0;
+    machine_rebuild_timing(m);
 }
 
 void machine_power(machine_t *m, const cart_t *cart)
@@ -247,16 +291,20 @@ static unsigned line_cycles(machine_t *m)
     return (unsigned)(budget / divisor);
 }
 
-static void machine_cycle(machine_t *m, int16_t *pcm, size_t *samples)
+static GAM8_NOINLINE void machine_event_begin(machine_t *m)
 {
-#ifdef GAMATE_TRACE_CLOCK
-    GAMATE_TRACE_CLOCK();
-#endif
+    // All preceding ticks in this span were event-free. The timer for the
+    // current tick must reach the CPU before its bus access.
+    advance_idle_clocks(m, m->event_span - 1u);
     if (!--m->irq_timer) {
         m->irq_timer = 16384;
         m->irq_width = 10;
     }
-    cpu_tick(m, m->irq_width != 0);
+    m->irq_line = m->irq_width != 0;
+}
+
+static GAM8_NOINLINE void machine_event(machine_t *m, int16_t *pcm, size_t *samples)
+{
     if (m->irq_width)
         --m->irq_width;
     m->sound_phase += AY_RATE;
@@ -270,6 +318,21 @@ static void machine_cycle(machine_t *m, int16_t *pcm, size_t *samples)
         output_sample(m, pcm + 2 * *samples);
         ++*samples;
     }
+    machine_rebuild_timing(m);
+}
+
+static void machine_cycle(machine_t *m, int16_t *pcm, size_t *samples)
+{
+#ifdef GAMATE_TRACE_CLOCK
+    GAMATE_TRACE_CLOCK();
+#endif
+    if (--m->countdown) {
+        cpu_tick(m, m->irq_line);
+    } else {
+        machine_event_begin(m);
+        cpu_tick(m, m->irq_line);
+        machine_event(m, pcm, samples);
+    }
 }
 
 size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm)
@@ -282,6 +345,7 @@ size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm)
         while (cycles--)
             machine_cycle(m, pcm, &samples);
     }
+    machine_sync(m);
     return samples;
 }
 
@@ -313,5 +377,7 @@ size_t machine_linked_frame(machine_t machines[2], uint8_t *pixels[2], int16_t *
         }
     }
     machines[0].cable = machines[1].cable = 0;
+    machine_sync(&machines[0]);
+    machine_sync(&machines[1]);
     return samples[0];
 }

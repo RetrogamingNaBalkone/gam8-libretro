@@ -176,6 +176,7 @@ bool retro_unserialize(const void *data, size_t size)
             return false;
         next[i].cart = machines[i].cart;
         next[i].cable = machines[i].cable;
+        machine_rebuild_timing(&next[i]);
     }
 #ifdef GAM8_TWO_PLAYER
     if (next[0].line_phase != next[1].line_phase || next[0].audio_phase != next[1].audio_phase)

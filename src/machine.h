@@ -39,11 +39,17 @@ typedef struct {
     // Runtime context, excluded from the savestate.
     const cart_t *cart;
     uint8_t cable;
+    uint8_t countdown, event_span;
+    bool irq_line;
 } machine_t;
 
 // The caller keeps cart and its ROM/BIOS data alive while the machine uses them.
 void machine_power(machine_t *m, const cart_t *cart);
 void machine_reset(machine_t *m);
+// Materialize elapsed ticks at a boundary between complete bus cycles.
+void machine_sync(machine_t *m);
+// Rebuild the runtime clocks after restoring canonical timer and phase fields.
+void machine_rebuild_timing(machine_t *m);
 void machine_cart(cart_t *cart, const uint8_t *rom, size_t size, const uint8_t *bios, enum board type);
 // Pass NULL for pixels to step a frame without rasterizing the LCD.
 size_t machine_frame(machine_t *m, uint8_t *pixels, int16_t *pcm);

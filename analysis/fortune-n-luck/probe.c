@@ -64,10 +64,12 @@ __declspec(dllexport) unsigned state_size(void) { return 2 * SNAPSHOT_MACHINE + 
 __declspec(dllexport) void snapshot(uint8_t *data, int load)
 {
     for (unsigned i = 0; i < 2; ++i) {
-        if (load)
+        if (load) {
             memcpy(&consoles[i], data, SNAPSHOT_MACHINE);
-        else
+            machine_rebuild_timing(&consoles[i]);
+        } else {
             memcpy(data, &consoles[i], SNAPSHOT_MACHINE);
+        }
         data += SNAPSHOT_MACHINE;
     }
     if (load)

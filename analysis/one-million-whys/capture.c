@@ -9,12 +9,13 @@ enum { PLAY, ROOM, ENTER_BONUS, BONUS_ROOM };
 
 static void capture(machine_t *m);
 static void select_bonus_board(void);
+static void save_checkpoint(machine_t *checkpoint, const machine_t *m);
 
 static void instruction(machine_t *m)
 {
     unsigned pc = m->cpu.PC;
     if (mode == PLAY && pc == 0x64aa) {
-        campaign_checkpoint = *m;
+        save_checkpoint(&campaign_checkpoint, m);
         campaign_ready = 1;
     }
     if (mode == ROOM && pc == 0x6507) {
@@ -33,7 +34,7 @@ static void instruction(machine_t *m)
     if (mode == ENTER_BONUS && pc == 0x6438)
         select_bonus_board();
     if (mode == ENTER_BONUS && m->multibank == 30 && pc == 0xb2d7) {
-        bonus_checkpoint = *m;
+        save_checkpoint(&bonus_checkpoint, m);
         bonus_ready = 1;
     }
     if (mode == BONUS_ROOM && m->multibank == 30 && pc == 0x9adc && !captured)
@@ -41,6 +42,19 @@ static void instruction(machine_t *m)
 }
 
 #include "machine.c"
+
+static void save_checkpoint(machine_t *checkpoint, const machine_t *m)
+{
+    *checkpoint = *m;
+    // This hook runs before the bus access. Match the old snapshot timing:
+    // completed ticks plus the IRQ timer decrement for the current tick.
+    if (checkpoint->countdown) {
+        ++checkpoint->countdown;
+        machine_sync(checkpoint);
+        --checkpoint->irq_timer;
+    }
+    machine_rebuild_timing(checkpoint);
+}
 
 static void select_bonus_board(void)
 {

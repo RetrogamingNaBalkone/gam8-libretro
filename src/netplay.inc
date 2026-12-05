@@ -43,8 +43,10 @@ static bool RETRO_CALLCONV net_connected(uint16_t id)
 
 static void net_keep_local_machine(void)
 {
-    if (link_net.started && link_net.side)
+    if (link_net.started && link_net.side) {
         machines[0] = machines[1];
+        machine_rebuild_timing(&machine);
+    }
     machine.link_clocks = machine.link_ready = machine.link_in = 0;
     machine.cpu.nmi_pending = 0;
 }
