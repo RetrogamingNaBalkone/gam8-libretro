@@ -19,15 +19,24 @@ static bool page_changing(uint16_t base, int delta) { return ((base + delta) ^ b
 #include "resample.inc"
 bool machine_cpu_valid(const cpu_t *c) { return c->micro < CPU_MICRO_COUNT; }
 
+#include "crc_table.inc"
+
 uint32_t gamate_crc32(const void *bytes, size_t size)
 {
     const uint8_t *p = (const uint8_t *)bytes;
     uint32_t crc = ~0u;
-    while (size--) {
-        crc ^= *p++;
-        for (unsigned b = 0; b < 8; ++b)
-            crc = (crc >> 1) ^ ((0u - (crc & 1u)) & 0xedb88320u);
+    while (size >= 8) {
+        uint32_t first = p[0] | ((uint32_t)p[1] << 8) |
+                         ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+        first ^= crc;
+        crc = crc_table[7][first & 0xff] ^ crc_table[6][(first >> 8) & 0xff] ^
+              crc_table[5][(first >> 16) & 0xff] ^ crc_table[4][first >> 24] ^
+              crc_table[3][p[4]] ^ crc_table[2][p[5]] ^ crc_table[1][p[6]] ^ crc_table[0][p[7]];
+        p += 8;
+        size -= 8;
     }
+    while (size--)
+        crc = (crc >> 8) ^ crc_table[0][(crc ^ *p++) & 0xff];
     return ~crc;
 }
 

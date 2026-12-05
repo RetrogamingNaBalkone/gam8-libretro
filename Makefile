@@ -766,7 +766,7 @@ else
 	$(LD) $(LINKOUT)$@ $^ $(LDFLAGS) $(LIBS)
 endif
 
-$(OBJDIR)/%.o: src/%.c src/machine.h src/state.inc src/boards.inc src/cpu_alu.inc src/cpu_ops.inc src/resample.inc third_party/libretro.h
+$(OBJDIR)/%.o: src/%.c src/machine.h src/state.inc src/boards.inc src/cpu_alu.inc src/cpu_ops.inc src/resample.inc src/crc_table.inc third_party/libretro.h
 	@mkdir -p $(OBJDIR)
 	$(CC) -c $(OBJOUT)$@ $< $(CFLAGS)
 

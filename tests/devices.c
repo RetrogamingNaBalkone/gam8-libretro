@@ -11,6 +11,36 @@
         }                                                                                          \
     } while (0)
 
+static uint32_t reference_crc32(const uint8_t *p, size_t size)
+{
+    uint32_t crc = ~0u;
+    while (size--) {
+        crc ^= *p++;
+        for (unsigned b = 0; b < 8; ++b)
+            crc = (crc >> 1) ^ ((0u - (crc & 1u)) & 0xedb88320u);
+    }
+    return ~crc;
+}
+
+static void check_crc32(void)
+{
+    const size_t lengths[] = {0, 1, 7, 8, 9, 4096};
+    uint8_t bytes[4096 + 7];
+    uint32_t seed = 0xa2d3e6f9u;
+    for (size_t i = 0; i < sizeof(bytes); ++i) {
+        seed ^= seed << 13;
+        seed ^= seed >> 17;
+        seed ^= seed << 5;
+        bytes[i] = (uint8_t)seed;
+    }
+    for (size_t offset = 0; offset < 8; ++offset)
+        for (size_t i = 0; i < sizeof(lengths) / sizeof(*lengths); ++i)
+            CHECK(gamate_crc32(bytes + offset, lengths[i]) ==
+                  reference_crc32(bytes + offset, lengths[i]));
+    CHECK(gamate_crc32(NULL, 0) == 0);
+    CHECK(gamate_crc32("123456789", 9) == 0xcbf43926u);
+}
+
 static void check_link(void)
 {
     static uint8_t firmware[4096], screens[2][WIDTH * HEIGHT];
@@ -46,6 +76,7 @@ int main(void)
     static uint8_t firmware_image[4096], image[65536], pixels[WIDTH * HEIGHT];
     static int16_t samples[1600];
     static machine_t m;
+    check_crc32();
     for (size_t size = 16384; size <= 524288; size *= 2) {
         CHECK(machine_cart_size_supported(size));
         CHECK(!machine_cart_size_supported(size - 1));
