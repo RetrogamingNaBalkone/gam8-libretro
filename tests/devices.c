@@ -41,6 +41,28 @@ static void check_crc32(void)
     CHECK(gamate_crc32("123456789", 9) == 0xcbf43926u);
 }
 
+static void check_resample_scale(void)
+{
+    const int64_t limit = INT64_C(1) << 34;
+    const int64_t divisor = 196608;
+    const int64_t edges[] = {0, 1, divisor - 1, divisor, divisor + 1, limit};
+    for (size_t i = 0; i < sizeof(edges) / sizeof(*edges); ++i) {
+        int64_t sum = edges[i];
+        CHECK(resample_scale(sum) == sum / divisor);
+        CHECK(resample_scale(-sum) == -sum / divisor);
+    }
+    for (int64_t quotient = -limit / divisor; quotient <= limit / divisor; ++quotient)
+        CHECK(resample_scale(quotient * divisor) == quotient);
+    uint64_t seed = UINT64_C(0xe713baf02c485d69);
+    for (unsigned i = 0; i < 1000000; ++i) {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        int64_t sum = (int64_t)(seed & ((UINT64_C(1) << 35) - 1)) - limit;
+        CHECK(resample_scale(sum) == sum / divisor);
+    }
+}
+
 static void check_link(void)
 {
     static uint8_t firmware[4096], screens[2][WIDTH * HEIGHT];
@@ -77,6 +99,7 @@ int main(void)
     static int16_t samples[1600];
     static machine_t m;
     check_crc32();
+    check_resample_scale();
     for (size_t size = 16384; size <= 524288; size *= 2) {
         CHECK(machine_cart_size_supported(size));
         CHECK(!machine_cart_size_supported(size - 1));

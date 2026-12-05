@@ -21,6 +21,14 @@ static void source_sample(machine_t *m)
     m->sound_head = (m->sound_head + 1) & 31;
 }
 
+static inline int32_t resample_scale(int64_t sum)
+{
+    // The absolute weights sum to at most 65536 + 4*10923, each applied to
+    // three int16_t samples, so |sum| < 2^34 even for a loaded audio ring.
+    // Both divisions truncate towards zero, just like dividing by the product.
+    return (int32_t)(sum / 65536) / 3;
+}
+
 static void output_sample(machine_t *m, int16_t *out)
 {
     unsigned phase = (m->filter_phase * 4096u) / GROUP_RATE_DEN;
@@ -35,7 +43,7 @@ static void output_sample(machine_t *m, int16_t *out)
         }
     }
     for (unsigned ch = 0; ch < 2; ++ch)
-        out[ch] = (int16_t)(sum[ch] / (65536 * 3));
+        out[ch] = (int16_t)resample_scale(sum[ch]);
     m->filter_phase += AY_RATE;
     if (m->filter_phase >= GROUP_RATE_DEN) {
         m->filter_phase -= GROUP_RATE_DEN;
