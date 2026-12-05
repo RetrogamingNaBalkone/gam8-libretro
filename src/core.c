@@ -143,7 +143,7 @@ void retro_get_system_info(struct retro_system_info *info)
 #else
     info->library_name = "Gam8";
 #endif
-    info->library_version = "0.1";
+    info->library_version = "0.2";
     info->valid_extensions = "bin";
 }
 void retro_get_system_av_info(struct retro_system_av_info *info)
